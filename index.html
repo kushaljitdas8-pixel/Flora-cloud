@@ -3,1104 +3,1043 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Flora Cloud Panel</title>
+  <title>Flora VPS — Real Cloud, Files & Auto-Email</title>
   <style>
     :root {
-      --card-bg: rgba(255, 255, 255, 0.96);
-      --border-soft: #cbd5e1;
-      --text-main: #0f172a;
-      --text-muted: #64748b;
-      --mc-green: #16a34a;
-      --mc-green-dark: #15803d;
-      --mc-green-shadow: #14532d;
-      --mc-blue: #2563eb;
-      --mc-amber: #d97706;
-      --mc-red: #dc2626;
-      --mc-red-dark: #b91c1c;
+      --bg-0: #040d10;
+      --bg-1: #07171c;
+      --card: rgba(9, 27, 33, 0.9);
+      --card-hi: rgba(14, 41, 50, 0.96);
+      --field: rgba(3, 12, 16, 0.92);
+      --line: rgba(45, 212, 191, 0.22);
+      --line-hi: rgba(45, 212, 191, 0.62);
+      --ink: #f0fdfa;
+      --ink-2: #99f6e4;
+      --ink-dim: #5eead4;
+      --teal: #14b8a6;
+      --cyan: #22d3ee;
+      --amber: #f59e0b;
+      --ok: #22c55e;
+      --bad: #fb7185;
     }
 
     * {
       box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
     }
 
     body {
-      margin: 0;
-      padding: 20px 14px 36px;
-      color: var(--text-main);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-0);
+      color: var(--ink);
       min-height: 100vh;
-      background-color: #dcfce7;
+      overflow-x: hidden;
       background-image:
-        linear-gradient(180deg, rgba(186, 230, 253, 0.55) 0%, rgba(220, 252, 231, 0.72) 38%, rgba(217, 249, 157, 0.65) 100%),
-        repeating-linear-gradient(0deg, rgba(22, 163, 74, 0.08) 0px, rgba(22, 163, 74, 0.08) 2px, transparent 2px, transparent 24px),
-        repeating-linear-gradient(90deg, rgba(22, 163, 74, 0.08) 0px, rgba(22, 163, 74, 0.08) 2px, transparent 2px, transparent 24px);
-      background-attachment: fixed;
+        radial-gradient(circle at 12% 18%, rgba(20, 184, 166, 0.16), transparent 40%),
+        radial-gradient(circle at 88% 82%, rgba(34, 211, 238, 0.14), transparent 42%),
+        radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.08), transparent 35%);
     }
 
-    .mc-top-strip {
-      max-width: 880px;
-      margin: 0 auto 14px;
-      height: 12px;
-      border-radius: 6px;
-      border: 2px solid #14532d;
-      background: repeating-linear-gradient(90deg, #22c55e 0px, #22c55e 16px, #16a34a 16px, #16a34a 32px, #15803d 32px, #15803d 48px);
-      box-shadow: 0 3px 0 #14532d;
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(3, 12, 16, 0.6); }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, var(--teal), var(--cyan));
+      border-radius: 99px;
     }
 
-    .flora-logo-mark {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 6px 12px 6px 8px;
-      border-radius: 10px;
-      background: #f8fafc;
-      border: 1.5px solid #cbd5e1;
-      box-shadow: 0 2px 0 #cbd5e1;
-      margin-bottom: 10px;
+    @keyframes driftSlow {
+      0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+      33% { transform: translate(26px, -18px) rotate(6deg) scale(1.06); }
+      66% { transform: translate(-18px, 22px) rotate(-5deg) scale(0.96); }
     }
 
-    .flora-logo-cube {
-      width: 32px;
-      height: 32px;
-      border-radius: 7px;
-      background: linear-gradient(135deg, #22c55e 0%, #16a34a 55%, #15803d 100%);
-      border: 2px solid #14532d;
-      box-shadow: 0 2px 0 #14532d;
+    @keyframes enterCard {
+      0% { opacity: 0; transform: translateY(16px) scale(0.98); filter: blur(3px); }
+      100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.48); }
+      70% { box-shadow: 0 0 0 11px rgba(34, 211, 238, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0); }
+    }
+
+    @keyframes shimmerSweep {
+      0% { transform: translateX(-130%) skewX(-18deg); }
+      100% { transform: translateX(240%) skewX(-18deg); }
+    }
+
+    @keyframes floatBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    /* ================= AUTH ================= */
+    #auth {
+      position: relative;
+      min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #ffffff;
-      font-weight: 900;
-      font-size: 15px;
-      flex-shrink: 0;
-    }
-
-    .flora-logo-label {
-      display: flex;
-      flex-direction: column;
-      line-height: 1.15;
-    }
-
-    .flora-logo-name {
-      font-size: 14px;
-      font-weight: 800;
-      color: #0f172a;
-      letter-spacing: 0.02em;
-    }
-
-    .flora-logo-tag {
-      font-size: 10px;
-      font-weight: 700;
-      color: #16a34a;
-      letter-spacing: 0.04em;
-    }
-
-    .auth-wrap {
-      max-width: 430px;
-      margin: 14px auto;
-      background: var(--card-bg);
-      border: 2px solid var(--border-soft);
-      border-radius: 14px;
-      padding: 22px;
-      box-shadow: 0 6px 0 rgba(15, 23, 42, 0.07), 0 14px 28px rgba(15, 23, 42, 0.08);
-    }
-
-    .auth-title {
-      margin: 0 0 4px 0;
-      font-size: 21px;
-      font-weight: 800;
-      color: var(--text-main);
-    }
-
-    .auth-sub {
-      margin: 0 0 16px 0;
-      font-size: 13px;
-      color: var(--text-muted);
-    }
-
-    .mode-switch {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 16px;
-      background: #f8fafc;
-      padding: 4px;
-      border-radius: 10px;
-      border: 1px solid #e2e8f0;
-    }
-
-    .mode-btn {
-      padding: 9px 12px;
-      border-radius: 8px;
-      border: 1px solid transparent;
-      background: transparent;
-      color: #334155;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .mode-btn.active {
-      background: #dcfce7;
-      border-color: #86efac;
-      color: #166534;
-      box-shadow: 0 2px 0 #86efac;
-    }
-
-    .panel-wrap {
-      max-width: 880px;
-      margin: 0 auto;
-      display: none;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .panel-wrap.active {
-      display: flex;
-    }
-
-    .card {
-      background: var(--card-bg);
-      border: 2px solid #e2e8f0;
-      border-radius: 14px;
       padding: 18px;
-      box-shadow: 0 4px 0 rgba(15, 23, 42, 0.06), 0 10px 24px rgba(15, 23, 42, 0.06);
+      overflow: hidden;
     }
 
-    .top-bar {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(72px);
+      pointer-events: none;
+      animation: driftSlow 10s ease-in-out infinite;
     }
+    .blob-a { width: 290px; height: 290px; background: rgba(20, 184, 166, 0.24); top: -60px; left: -60px; }
+    .blob-b { width: 320px; height: 320px; background: rgba(34, 211, 238, 0.2); bottom: -80px; right: -60px; animation-delay: -4s; }
+    .blob-c { width: 200px; height: 200px; background: rgba(245, 158, 11, 0.14); top: 55%; left: 55%; animation-delay: -7s; }
 
-    .panel-heading {
-      margin: 0;
-      font-size: 19px;
-      font-weight: 800;
-      color: var(--text-main);
-    }
-
-    .panel-email {
-      font-size: 12.5px;
-      color: var(--text-muted);
-      margin-top: 3px;
-    }
-
-    .right-controls {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 8px;
-    }
-
-    .top-actions-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .badge-admin {
-      background: #fef9c3;
-      color: #854d0e;
-      border: 1px solid #fde047;
-      font-size: 10.5px;
-      font-weight: 800;
-      padding: 4px 9px;
-      border-radius: 7px;
-      text-transform: uppercase;
-      box-shadow: 0 2px 0 #eab308;
-    }
-
-    .badge-customer {
-      background: #eff6ff;
-      color: #1d4ed8;
-      border: 1px solid #93c5fd;
-      font-size: 10.5px;
-      font-weight: 800;
-      padding: 4px 9px;
-      border-radius: 7px;
-      text-transform: uppercase;
-    }
-
-    .badge-running {
-      display: inline-block;
-      background: #dcfce7;
-      color: #166534;
-      border: 1px solid #86efac;
-      font-size: 11px;
-      font-weight: 800;
-      padding: 3px 9px;
-      border-radius: 6px;
-      margin-bottom: 8px;
-    }
-
-    .badge-region {
-      display: inline-block;
-      background: #eff6ff;
-      color: #1e40af;
-      border: 1px solid #bfdbfe;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 6px;
-      margin-left: 6px;
-    }
-
-    .btn-logout,
-    .btn-emails-below {
-      background: #ffffff;
-      color: var(--text-main);
-      border: 1px solid #cbd5e1;
-      padding: 6px 12px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 2px 0 #cbd5e1;
-    }
-
-    .section-title {
-      margin: 0 0 2px 0;
-      font-size: 16px;
-      font-weight: 800;
-      color: var(--text-main);
-    }
-
-    .section-sub {
-      margin: 0 0 12px 0;
-      font-size: 12.5px;
-      color: var(--text-muted);
-    }
-
-    .preset-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 14px;
-    }
-
-    .preset-chip {
-      background: #f8fafc;
-      color: #0f172a;
-      border: 1px solid #cbd5e1;
-      padding: 5px 10px;
-      border-radius: 8px;
-      font-size: 11.5px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .form-grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    @media (max-width: 600px) {
-      .form-grid-2 {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .form-group {
-      margin-bottom: 12px;
-    }
-
-    .form-group label {
-      display: block;
-      font-size: 12px;
-      font-weight: 700;
-      color: #334155;
-      margin-bottom: 5px;
-    }
-
-    .form-group input,
-    .form-group select {
+    .box {
+      position: relative;
+      z-index: 2;
       width: 100%;
-      padding: 10px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 9px;
-      background: #ffffff;
-      color: var(--text-main);
-      font-size: 13.5px;
-      outline: none;
+      max-width: 405px;
+      background: var(--card);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 26px 22px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      animation: enterCard 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
     }
 
-    .btn-green-full {
-      width: 100%;
-      padding: 11px 14px;
-      border: none;
-      border-radius: 9px;
-      background: var(--mc-green);
-      color: #ffffff;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 3px 0 var(--mc-green-shadow);
+    .box::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--cyan), var(--amber), var(--teal), transparent);
     }
 
-    .msg-line {
-      margin-top: 8px;
-      font-size: 12.5px;
-      color: #0f766e;
-      min-height: 16px;
-      font-weight: 600;
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .dot {
+      width: 15px; height: 15px; border-radius: 5px;
+      background: linear-gradient(135deg, var(--cyan), var(--teal), var(--amber));
+      animation: pulseRing 2.6s infinite, floatBob 3.2s ease-in-out infinite;
+    }
+    .brand-title {
+      font-size: 20px; font-weight: 900; letter-spacing: 0.4px;
+      background: linear-gradient(90deg, #ffffff, var(--cyan), var(--ink-dim));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
 
-    .msg-error {
-      color: #dc2626;
+    .tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: var(--field); padding: 5px; border-radius: 14px;
+      border: 1px solid var(--line); margin: 16px 0;
+    }
+    .tab {
+      padding: 10px; border: none; border-radius: 10px; background: transparent;
+      color: var(--ink-2); font-weight: 800; font-size: 13px; cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .tab:hover { color: #ffffff; background: rgba(255, 255, 255, 0.04); }
+    .tab.on {
+      background: linear-gradient(135deg, var(--teal), var(--cyan));
+      color: #031317; box-shadow: 0 8px 22px rgba(34, 211, 238, 0.35); transform: translateY(-1px);
     }
 
-    .filter-input {
-      width: 100%;
-      padding: 9px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 9px;
-      background: #f8fafc;
-      color: var(--text-main);
-      font-size: 13px;
-      margin-bottom: 8px;
-      outline: none;
+    .f { margin-bottom: 12px; }
+    .f label {
+      display: block; font-size: 11px; color: var(--ink-dim); margin-bottom: 5px;
+      font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;
+    }
+    .f input, .f select, .f textarea {
+      width: 100%; padding: 11px 13px; border-radius: 12px; border: 1px solid var(--line);
+      background: var(--field); color: #ffffff; font-size: 14px; outline: none;
+      transition: border-color 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+    }
+    .f input:focus, .f select:focus, .f textarea:focus {
+      border-color: var(--cyan); background: rgba(5, 19, 25, 0.98);
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.18), 0 0 18px rgba(20, 184, 166, 0.18);
     }
 
-    .sent-card {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      border: 1px solid #cbd5e1;
-      border-left: 5px solid var(--mc-green);
-      border-radius: 12px;
-      padding: 12px 14px;
-      background: #f8fafc;
-      margin-top: 10px;
+    .btn {
+      position: relative; overflow: hidden; padding: 8px 13px; border-radius: 10px;
+      border: 1px solid var(--line); background: var(--card-hi); color: #ffffff;
+      font-weight: 700; font-size: 12px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .btn::after {
+      content: ""; position: absolute; top: 0; left: 0; width: 45%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+      transform: translateX(-140%) skewX(-18deg); pointer-events: none;
+    }
+    .btn:hover { border-color: var(--line-hi); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45); }
+    .btn:hover::after { animation: shimmerSweep 0.65s ease; }
+    .btn:active { transform: translateY(0) scale(0.97); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    .btn-b {
+      background: linear-gradient(135deg, var(--teal), var(--cyan));
+      color: #031216; border: none; width: 100%; padding: 12px; font-size: 14px;
+      font-weight: 800; margin-top: 6px; box-shadow: 0 10px 26px rgba(34, 211, 238, 0.28);
+    }
+    .btn-g { background: rgba(34, 197, 94, 0.16); color: #4ade80; border-color: rgba(34, 197, 94, 0.45); }
+    .btn-r { background: rgba(251, 113, 133, 0.16); color: var(--bad); border-color: rgba(251, 113, 133, 0.45); }
+
+    #msg { margin-top: 12px; min-height: 18px; font-size: 12px; color: var(--amber); text-align: center; font-weight: 700; }
+
+    /* ================= TOPBAR & LEFT SLIDE DRAWER ================= */
+    #panel { display: none; min-height: 100vh; }
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 15px; background: rgba(6, 20, 26, 0.92); backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px); border-bottom: 1px solid var(--line);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+    }
+    .top-left { display: flex; align-items: center; gap: 10px; }
+    .burger-btn {
+      width: 38px; height: 38px; border-radius: 11px; border: 1px solid var(--line);
+      background: var(--card-hi); color: var(--cyan); font-size: 18px; font-weight: 900;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+      transition: all 0.22s ease;
+    }
+    .burger-btn:hover { border-color: var(--cyan); transform: scale(1.05) rotate(3deg); box-shadow: 0 0 18px rgba(34, 211, 238, 0.3); }
+
+    .top-right { display: flex; align-items: center; gap: 8px; }
+    .status-pill {
+      font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 99px;
+      background: rgba(34, 197, 94, 0.14); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+    .status-pill.off {
+      background: rgba(251, 113, 133, 0.14); color: var(--bad); border-color: rgba(251, 113, 133, 0.35);
+    }
+    .role-chip {
+      font-size: 10px; font-weight: 900; letter-spacing: 0.7px; padding: 4px 10px; border-radius: 99px;
+      background: rgba(245, 158, 11, 0.14); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+    .logout-sm {
+      padding: 6px 11px; font-size: 11px; border-radius: 9px;
+      background: rgba(251, 113, 133, 0.15); color: var(--bad);
+      border: 1px solid rgba(251, 113, 133, 0.45); font-weight: 800; cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .logout-sm:hover { background: rgba(251, 113, 133, 0.28); transform: translateY(-1px); }
+
+    /* Left Side Slide Drawer */
+    .drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(1, 7, 10, 0.68);
+      backdrop-filter: blur(4px); z-index: 40; display: none;
+    }
+    .drawer-backdrop.open { display: block; }
+
+    .left-drawer {
+      position: fixed; top: 0; left: 0; bottom: 0; width: 270px; max-width: 82vw;
+      z-index: 45; background: rgba(7, 23, 28, 0.98); backdrop-filter: blur(20px);
+      border-right: 1px solid var(--line-hi); padding: 16px 14px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      transform: translateX(-105%); transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 18px 0 50px rgba(0, 0, 0, 0.75);
+    }
+    .left-drawer.open { transform: translateX(0); }
+
+    .drawer-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--line);
+    }
+    .drawer-list { display: flex; flex-direction: column; gap: 6px; }
+    .m-item {
+      width: 100%; text-align: left; padding: 10px 13px; border-radius: 11px;
+      border: 1px solid var(--line); background: var(--card); color: var(--ink-2);
+      font-size: 13px; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between;
+      transition: all 0.2s ease;
+    }
+    .m-item:hover { color: #ffffff; border-color: var(--cyan); transform: translateX(3px); }
+    .m-item.on {
+      background: linear-gradient(135deg, var(--teal), var(--cyan));
+      color: #031216; border: none; box-shadow: 0 6px 18px rgba(34, 211, 238, 0.32);
     }
 
-    .sent-email {
-      font-size: 13.5px;
-      font-weight: 700;
-      color: var(--text-main);
-      margin-bottom: 2px;
-      word-break: break-all;
+    /* ================= WORKSPACE ================= */
+    .main { max-width: 1140px; margin: 0 auto; padding: 18px 15px; animation: enterCard 0.35s ease; }
+    .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .h1 {
+      font-size: 23px; font-weight: 900;
+      background: linear-gradient(90deg, #ffffff, var(--ink-2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .sub { font-size: 12px; color: var(--ink-2); margin-top: 2px; }
+
+    .grid4 { display: grid; grid-template-columns: repeat(4, minmax(135px, 1fr)); gap: 11px; margin-bottom: 14px; }
+    .mcard {
+      background: var(--card); backdrop-filter: blur(12px); border: 1px solid var(--line);
+      border-radius: 14px; padding: 13px; transition: transform 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
+    }
+    .mcard:hover { transform: translateY(-3px); border-color: var(--line-hi); box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45), 0 0 18px rgba(34, 211, 238, 0.14); }
+    .mval { font-size: 19px; font-weight: 900; margin-top: 5px; color: #ffffff; }
+    .bar { height: 5px; background: rgba(255, 255, 255, 0.08); border-radius: 99px; margin-top: 9px; overflow: hidden; }
+    .fill { height: 100%; background: linear-gradient(90deg, var(--teal), var(--cyan), var(--amber)); border-radius: 99px; transition: width 0.45s ease; }
+
+    .split { display: grid; grid-template-columns: 1.65fr 1fr; gap: 13px; }
+    .pcard {
+      background: var(--card); backdrop-filter: blur(12px); border: 1px solid var(--line);
+      border-radius: 14px; padding: 14px; transition: border-color 0.22s ease, transform 0.22s ease;
+    }
+    .pcard:hover { border-color: rgba(45, 212, 191, 0.38); }
+
+    .term {
+      background: #02090c; border: 1px solid var(--line); border-radius: 11px;
+      padding: 12px; height: 250px; overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px; line-height: 1.55; white-space: pre-wrap; margin-bottom: 9px;
+      color: var(--ink-dim); box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.75);
     }
 
-    .sent-meta {
-      font-size: 12px;
-      color: var(--text-muted);
+    .row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 0; border-bottom: 1px solid rgba(45, 212, 191, 0.12);
+      font-size: 12px; gap: 8px; flex-wrap: wrap;
+    }
+    .row:last-child { border-bottom: none; }
+
+    .empty {
+      max-width: 450px; margin: 52px auto; text-align: center;
+      background: var(--card); border: 1px dashed var(--line-hi); border-radius: 18px;
+      padding: 40px 20px; box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5);
+      animation: floatBob 4s ease-in-out infinite;
     }
 
-    .card-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+
+    .badge-tag {
+      display: inline-block; font-size: 10px; font-weight: 800; padding: 2px 7px;
+      border-radius: 6px; background: rgba(34, 211, 238, 0.14); color: var(--cyan);
+      border: 1px solid rgba(34, 211, 238, 0.32);
     }
 
-    .btn-copy-vps {
-      background: #ffffff;
-      color: #0f172a;
-      border: 1px solid #cbd5e1;
-      padding: 7px 10px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
+    #modal {
+      position: fixed; inset: 0; background: rgba(1, 7, 10, 0.82); backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .mbody {
+      width: 100%; max-width: 440px; background: var(--card-hi); border: 1px solid var(--line-hi);
+      border-radius: 18px; padding: 18px; max-height: 90vh; overflow-y: auto;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8); animation: enterCard 0.28s ease;
     }
 
-    .btn-delete {
-      background: var(--mc-red);
-      color: #ffffff;
-      border: none;
-      padding: 7px 12px;
-      border-radius: 8px;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
+    #toast {
+      position: fixed; bottom: 16px; right: 16px; background: var(--card-hi);
+      border: 1px solid var(--cyan); color: #ffffff; padding: 10px 15px;
+      border-radius: 12px; font-size: 12px; font-weight: 800; display: none; z-index: 99;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6), 0 0 18px rgba(34, 211, 238, 0.25);
+      animation: enterCard 0.25s ease;
     }
 
-    .vps-box {
-      background: #f8fafc;
-      border: 1px solid #cbd5e1;
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 14px;
-      font-size: 13.5px;
-    }
-
-    .btn-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .btn-sm-green { background: var(--mc-green); color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
-    .btn-sm-blue { background: var(--mc-blue); color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
-    .btn-sm-amber { background: var(--mc-amber); color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
-    .btn-sm-outline { background: #fff; color: var(--text-main); border: 1px solid #cbd5e1; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
-
-    .modal-bg {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.48);
-      z-index: 9999;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-    }
-
-    .modal-bg.open {
-      display: flex;
-    }
-
-    .modal-box {
-      width: 100%;
-      max-width: 460px;
-      max-height: 75vh;
-      overflow-y: auto;
-      background: var(--card-bg);
-      border: 2px solid #cbd5e1;
-      border-radius: 16px;
-      padding: 16px;
-    }
-
-    .modal-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 10px;
-    }
-
-    .email-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 9px 4px;
-      border-bottom: 1px solid #e2e8f0;
-      font-size: 13px;
-    }
-
-    .btn-use {
-      background: var(--mc-green);
-      color: #ffffff;
-      border: none;
-      padding: 6px 11px;
-      border-radius: 7px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
+    @media (max-width: 720px) {
+      .grid4 { grid-template-columns: 1fr 1fr; }
+      .split { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
 
-  <div class="mc-top-strip" aria-hidden="true"></div>
+  <!-- AUTH -->
+  <div id="auth">
+    <div class="blob blob-a"></div>
+    <div class="blob blob-b"></div>
+    <div class="blob blob-c"></div>
 
-  <!-- 1. AUTH SCREEN -->
-  <div class="auth-wrap" id="auth-screen">
-    <div class="flora-logo-mark">
-      <div class="flora-logo-cube">F</div>
-      <div class="flora-logo-label">
-        <span class="flora-logo-name">FLORA CLOUD</span>
-        <span class="flora-logo-tag">SELF-HOSTED VPS</span>
+    <div class="box">
+      <div class="brand">
+        <span class="dot"></span>
+        <span class="brand-title">Flora VPS</span>
       </div>
-    </div>
-
-    <h1 class="auth-title">Flora Cloud Panel</h1>
-    <p class="auth-sub" id="auth-subtitle">Login with your email and password</p>
-
-    <div class="mode-switch">
-      <button type="button" class="mode-btn active" id="tab-login">Login</button>
-      <button type="button" class="mode-btn" id="tab-signup">Sign In</button>
-    </div>
-
-    <form id="login-form">
-      <div class="form-group">
-        <label for="login-email">Email</label>
-        <input type="email" id="login-email" placeholder="Enter email" required />
+      <div class="tabs">
+        <button type="button" class="tab on" id="tLogin" onclick="tabMode('login')">Login</button>
+        <button type="button" class="tab" id="tSignup" onclick="tabMode('signup')">Sign Up</button>
       </div>
 
-      <div class="form-group">
-        <label for="login-password">Password</label>
-        <input type="password" id="login-password" placeholder="Enter password" required />
+      <div id="boxLogin">
+        <div class="f"><label>Email</label><input type="email" id="lEmail" placeholder="Email address" /></div>
+        <div class="f"><label>Password</label><input type="password" id="lPass" placeholder="Password" /></div>
+        <button type="button" class="btn btn-b" id="bLogin" onclick="doLogin()">Login</button>
       </div>
 
-      <button type="submit" class="btn-green-full">Login</button>
-      <div class="msg-line" id="login-msg"></div>
-    </form>
-
-    <form id="signup-form" style="display:none;">
-      <div class="form-group">
-        <label for="signup-username">Username</label>
-        <input type="text" id="signup-username" placeholder="Enter username" required />
+      <div id="boxSignup" style="display:none;">
+        <div class="f"><label>Name</label><input type="text" id="sName" placeholder="Your name" /></div>
+        <div class="f"><label>Email</label><input type="email" id="sEmail" placeholder="Your email" /></div>
+        <div class="f"><label>Password</label><input type="password" id="sPass" placeholder="Create password" /></div>
+        <button type="button" class="btn btn-b" id="bSignup" onclick="doSignup()">Sign Up</button>
       </div>
 
-      <div class="form-group">
-        <label for="signup-email">Email</label>
-        <input type="email" id="signup-email" placeholder="Enter email" required />
-      </div>
-
-      <div class="form-group">
-        <label for="signup-password">Password</label>
-        <input type="password" id="signup-password" placeholder="Enter password" required />
-      </div>
-
-      <button type="submit" class="btn-green-full">Sign In</button>
-      <div class="msg-line" id="signup-msg"></div>
-    </form>
-  </div>
-
-  <!-- 2. ADMIN PANEL SCREEN -->
-  <div class="panel-wrap" id="admin-screen">
-    <div class="card">
-      <div class="top-bar">
-        <div>
-          <div class="flora-logo-mark">
-            <div class="flora-logo-cube">F</div>
-            <div class="flora-logo-label">
-              <span class="flora-logo-name">FLORA CLOUD</span>
-              <span class="flora-logo-tag">SELF-HOSTED VPS</span>
-            </div>
-          </div>
-          <h2 class="panel-heading">Admin Panel</h2>
-          <div class="panel-email" id="admin-display-email">Admin</div>
-        </div>
-
-        <div class="right-controls">
-          <div class="top-actions-row">
-            <span class="badge-admin">ADMIN ACCOUNT</span>
-            <button type="button" class="btn-logout" id="btn-admin-logout">Log Out</button>
-          </div>
-          <button type="button" class="btn-emails-below" id="btn-open-emails">Signed-In Emails</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <h3 class="section-title">Node Connection &amp; VPS Configuration</h3>
-      <p class="section-sub">Connect to your own server.js node to provision real Docker VPS containers</p>
-
-      <div class="form-group">
-        <label for="cfg-backend-url">Self-Hosted Server URL (leave blank if opened directly from server.js)</label>
-        <input type="text" id="cfg-backend-url" placeholder="e.g. http://YOUR_SERVER_IP:3001" />
-      </div>
-
-      <div class="preset-bar">
-        <button type="button" class="preset-chip" data-preset="stone">Stone (2C · 4GB · 40GB)</button>
-        <button type="button" class="preset-chip" data-preset="iron">Iron (4C · 8GB · 80GB)</button>
-        <button type="button" class="preset-chip" data-preset="diamond">Diamond (6C · 16GB · 160GB)</button>
-        <button type="button" class="preset-chip" data-preset="netherite">Netherite (8C · 32GB · 240GB)</button>
-      </div>
-
-      <form id="vps-config-form">
-        <div class="form-grid-2">
-          <div class="form-group">
-            <label for="cfg-customer-email">Customer Email</label>
-            <input type="email" id="cfg-customer-email" placeholder="customer@example.com" required />
-          </div>
-
-          <div class="form-group">
-            <label for="cfg-country-ping">Country &amp; Est. Ping</label>
-            <select id="cfg-country-ping">
-              <option value="India (Mumbai) · ~25-45 ms">India (Mumbai) · ~25-45 ms</option>
-              <option value="Singapore · ~45-75 ms">Singapore · ~45-75 ms</option>
-              <option value="Germany (Frankfurt) · ~130-165 ms">Germany (Frankfurt) · ~130-165 ms</option>
-              <option value="Netherlands (Amsterdam) · ~135-170 ms">Netherlands (Amsterdam) · ~135-170 ms</option>
-              <option value="United States (Virginia) · ~185-230 ms">United States (Virginia) · ~185-230 ms</option>
-              <option value="Japan (Tokyo) · ~75-110 ms">Japan (Tokyo) · ~75-110 ms</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="form-grid-2">
-          <div class="form-group">
-            <label for="cfg-cpu">CPU Cores</label>
-            <input type="text" id="cfg-cpu" value="2" required />
-          </div>
-
-          <div class="form-group">
-            <label for="cfg-ram">RAM (GB)</label>
-            <input type="text" id="cfg-ram" value="4" required />
-          </div>
-        </div>
-
-        <div class="form-grid-2">
-          <div class="form-group">
-            <label for="cfg-storage">Storage (GB NVMe)</label>
-            <input type="text" id="cfg-storage" value="40" required />
-          </div>
-
-          <div class="form-group">
-            <label for="cfg-os">Operating System</label>
-            <input type="text" id="cfg-os" value="Ubuntu 24.04 LTS" required />
-          </div>
-        </div>
-
-        <div class="form-grid-2">
-          <div class="form-group">
-            <label for="cfg-ip">Server IP</label>
-            <input type="text" id="cfg-ip" value="198.51.100.24" required />
-          </div>
-
-          <div class="form-group">
-            <label for="cfg-port">Server Port</label>
-            <input type="text" id="cfg-port" value="25565" required />
-          </div>
-        </div>
-
-        <button type="submit" class="btn-green-full">Create &amp; Send VPS to Email</button>
-        <div class="msg-line" id="cfg-msg"></div>
-      </form>
-    </div>
-
-    <div class="card">
-      <h3 class="section-title">Sent VPS Status</h3>
-      <p class="section-sub">Shows provisioned VPS containers, country/ping, and assigned customer emails</p>
-      <input type="text" class="filter-input" id="sent-filter-input" placeholder="Search by email, country, or IP..." />
-      <div id="sent-vps-container"></div>
+      <div id="msg"></div>
     </div>
   </div>
 
-  <!-- 3. CUSTOMER PANEL SCREEN -->
-  <div class="panel-wrap" id="customer-screen">
-    <div class="card">
-      <div class="top-bar">
-        <div>
-          <div class="flora-logo-mark">
-            <div class="flora-logo-cube">F</div>
-            <div class="flora-logo-label">
-              <span class="flora-logo-name">FLORA CLOUD</span>
-              <span class="flora-logo-tag">SELF-HOSTED VPS</span>
-            </div>
+  <!-- PANEL -->
+  <div id="panel">
+    <header class="topbar">
+      <div class="top-left">
+        <button type="button" class="burger-btn" id="burgerBtn" onclick="toggleDrawer(true)">☰</button>
+        <div class="brand">
+          <span class="dot"></span>
+          <span class="brand-title" style="font-size:18px;">Flora VPS</span>
+        </div>
+      </div>
+      <div class="top-right">
+        <span class="status-pill off" id="srvState">OFFLINE</span>
+        <span class="role-chip" id="myRole">CUSTOMER</span>
+        <button type="button" class="logout-sm" onclick="doLogout()">Logout</button>
+      </div>
+    </header>
+
+    <!-- LEFT SIDE SLIDE DRAWER -->
+    <div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
+    <aside class="left-drawer" id="leftDrawer">
+      <div>
+        <div class="drawer-head">
+          <div class="brand">
+            <span class="dot"></span>
+            <b style="font-size:15px;">Flora Menu</b>
           </div>
-          <h2 class="panel-heading">Customer Panel</h2>
-          <div class="panel-email" id="customer-display-user">User</div>
+          <button type="button" class="btn" onclick="toggleDrawer(false)">✕</button>
         </div>
-        <div class="top-actions-row">
-          <span class="badge-customer">CUSTOMER ACCOUNT</span>
-          <button type="button" class="btn-logout" id="btn-customer-logout">Log Out</button>
+        <div class="drawer-list" id="drawerList"></div>
+      </div>
+      <div class="pcard" style="padding:10px; font-size:11px;">
+        <div style="color:var(--cyan); font-weight:800;" id="drawerUser">User</div>
+        <div class="sub" style="margin-top:2px;">Left Drawer Navigation</div>
+      </div>
+    </aside>
+
+    <main class="main" id="main"></main>
+  </div>
+
+  <!-- CREATE REAL VPS + AUTO EMAIL MODAL (NUMBER KEYPAD FOR CPU/RAM/DISK) -->
+  <div id="modal">
+    <div class="mbody">
+      <div class="row" style="margin-bottom:10px;">
+        <b style="font-size:15px;">Create Real VPS & Auto-Send Email</b>
+        <button type="button" class="btn" onclick="closeMod()">X</button>
+      </div>
+      <div class="f"><label>VPS Name</label><input type="text" id="vName" placeholder="Flora-Node-1" /></div>
+      <div class="f">
+        <label>Access Code</label>
+        <div style="display:flex; gap:6px;">
+          <input type="text" id="vCode" />
+          <button type="button" class="btn" onclick="genC()">Gen</button>
         </div>
       </div>
-    </div>
-
-    <div class="card">
-      <h3 class="section-title">Your VPS</h3>
-      <p class="section-sub">Real container status, country/ping, and connection details</p>
-
-      <div class="vps-box">
-        <span class="badge-running" id="customer-vps-badge">VPS Status: Running</span>
-        <div id="customer-vps-details">Loading VPS details...</div>
+      <div class="f"><label>Customer Email (Real VPS & Credentials Sent Here)</label><input type="email" id="vEmail" placeholder="customer@gmail.com" /></div>
+      <div class="f">
+        <label>Linux OS Image</label>
+        <select id="vOs">
+          <option value="ubuntu:24.04">Ubuntu 24.04 LTS (Docker Real Linux)</option>
+          <option value="debian:12">Debian 12 Bookworm (Docker Real Linux)</option>
+          <option value="alpine:latest">Alpine Linux (Ultra-Light Real Linux)</option>
+        </select>
       </div>
-
-      <div class="btn-row">
-        <button type="button" class="btn-sm-green" data-cust-power="Start">Start</button>
-        <button type="button" class="btn-sm-blue" data-cust-power="Restart">Restart</button>
-        <button type="button" class="btn-sm-amber" data-cust-power="Stop">Stop</button>
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px;">
+        <div class="f">
+          <label>CPU Cores</label>
+          <input type="number" inputmode="numeric" pattern="[0-9]*" min="1" max="128" id="vCpu" value="2" />
+        </div>
+        <div class="f">
+          <label>RAM (GB)</label>
+          <input type="number" inputmode="numeric" pattern="[0-9]*" min="1" max="512" id="vRam" value="4" />
+        </div>
+        <div class="f">
+          <label>Disk (GB)</label>
+          <input type="number" inputmode="numeric" pattern="[0-9]*" min="1" max="2048" id="vDisk" value="40" />
+        </div>
       </div>
-      <div class="msg-line" id="customer-action-msg"></div>
+      <div class="f"><label>Root Password for Real VPS</label><input type="text" id="vRootPass" /></div>
+      <button type="button" class="btn btn-b" id="btnCreateVps" onclick="saveVps()">Create Real VPS & Send Email</button>
     </div>
   </div>
 
-  <!-- SIGNED-IN EMAILS POPUP LIST -->
-  <div class="modal-bg" id="emails-modal">
-    <div class="modal-box">
-      <div class="modal-head">
-        <strong style="font-size:15px;">Signed-In Emails</strong>
-        <button type="button" class="btn-logout" id="btn-close-emails">Close</button>
-      </div>
-      <div id="emails-modal-list"></div>
-    </div>
-  </div>
+  <div id="toast"></div>
 
   <script>
-    (function () {
-      const ADMIN_EMAIL = "admin@floracloud.host";
-      const ADMIN_PASS = "admin123";
+    const ADMIN_E = "admin@floravps.com", ADMIN_P = "flora123";
+    let mem = { users: [], vps: [] };
+    let me = null, selVps = null, tab = "dash", drawerOpen = false, serverLive = false;
+    let termCwd = "/root";
+    let termHistory = ["Flora VPS Real Linux Terminal ready. Type real bash commands (ls, pwd, uname -a, whoami, clear)."];
+    let editingFile = "";
 
-      const PRESETS = {
-        stone: { cpu: "2", ram: "4", storage: "40", os: "Ubuntu 24.04 LTS" },
-        iron: { cpu: "4", ram: "8", storage: "80", os: "Ubuntu 24.04 LTS" },
-        diamond: { cpu: "6", ram: "16", storage: "160", os: "Debian 12" },
-        netherite: { cpu: "8", ram: "32", storage: "240", os: "Ubuntu 24.04 LTS" }
-      };
+    function trim(s) { return (s || "").replace(/^\s+|\s+$/g, ""); }
+    function loadDB() {
+      try {
+        if (window.name && window.name.indexOf("FLORA_DB:") === 0) mem = JSON.parse(window.name.slice(9));
+        const raw = localStorage.getItem("flora_real_cloud_v2");
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (Array.isArray(p.users) && p.users.length >= mem.users.length) mem.users = p.users;
+          if (Array.isArray(p.vps) && p.vps.length >= mem.vps.length) mem.vps = p.vps;
+        }
+      } catch (e) {}
+      mem.users = Array.isArray(mem.users) ? mem.users : [];
+      mem.vps = Array.isArray(mem.vps) ? mem.vps : [];
+      return mem;
+    }
+    function saveDB(d) {
+      mem = d;
+      try { window.name = "FLORA_DB:" + JSON.stringify(d); } catch (e) {}
+      try { localStorage.setItem("flora_real_cloud_v2", JSON.stringify(d)); } catch (e) {}
+    }
+    function say(t) { document.getElementById("msg").textContent = t || ""; }
+    function toast(t) {
+      const el = document.getElementById("toast");
+      el.textContent = t; el.style.display = "block";
+      clearTimeout(window._tt); window._tt = setTimeout(() => el.style.display = "none", 3200);
+    }
 
-      const KEYS = {
-        backendUrl: "flora_self_backend_url",
-        signedUsers: "flora_panel_signed_users",
-        accountHashes: "flora_panel_account_hashes",
-        sentVps: "flora_panel_sent_vps_list"
-      };
+    function setServerBadge(live) {
+      serverLive = live;
+      const pill = document.getElementById("srvState");
+      if (!pill) return;
+      pill.textContent = live ? "SERVER LIVE" : "LOCAL";
+      pill.className = "status-pill" + (live ? "" : " off");
+    }
 
-      const authScreen = document.getElementById("auth-screen");
-      const adminScreen = document.getElementById("admin-screen");
-      const customerScreen = document.getElementById("customer-screen");
-      const authSubtitle = document.getElementById("auth-subtitle");
+    function toggleDrawer(force) {
+      drawerOpen = typeof force === "boolean" ? force : !drawerOpen;
+      document.getElementById("leftDrawer").className = "left-drawer" + (drawerOpen ? " open" : "");
+      document.getElementById("drawerBackdrop").className = "drawer-backdrop" + (drawerOpen ? " open" : "");
+    }
 
-      const tabLogin = document.getElementById("tab-login");
-      const tabSignup = document.getElementById("tab-signup");
+    function tabMode(m) {
+      say("");
+      document.getElementById("tLogin").className = "tab" + (m === "login" ? " on" : "");
+      document.getElementById("tSignup").className = "tab" + (m === "signup" ? " on" : "");
+      document.getElementById("boxLogin").style.display = m === "login" ? "block" : "none";
+      document.getElementById("boxSignup").style.display = m === "signup" ? "block" : "none";
+    }
 
-      const loginForm = document.getElementById("login-form");
-      const loginEmail = document.getElementById("login-email");
-      const loginPassword = document.getElementById("login-password");
-      const loginMsg = document.getElementById("login-msg");
+    async function doSignup() {
+      const name = trim(document.getElementById("sName").value);
+      const email = trim(document.getElementById("sEmail").value).toLowerCase();
+      const pass = document.getElementById("sPass").value || "";
+      if (!name || !email || !pass) return say("Enter Name, Email & Password.");
+      if (email === ADMIN_E) return say("Reserved email.");
 
-      const signupForm = document.getElementById("signup-form");
-      const signupUsername = document.getElementById("signup-username");
-      const signupEmail = document.getElementById("signup-email");
-      const signupPassword = document.getElementById("signup-password");
-      const signupMsg = document.getElementById("signup-msg");
-
-      const adminDisplayEmail = document.getElementById("admin-display-email");
-      const adminLogoutBtn = document.getElementById("btn-admin-logout");
-      const openEmailsBtn = document.getElementById("btn-open-emails");
-      const emailsModal = document.getElementById("emails-modal");
-      const closeEmailsBtn = document.getElementById("btn-close-emails");
-      const emailsModalList = document.getElementById("emails-modal-list");
-
-      const cfgBackendUrl = document.getElementById("cfg-backend-url");
-      const vpsForm = document.getElementById("vps-config-form");
-      const cfgEmail = document.getElementById("cfg-customer-email");
-      const cfgCountryPing = document.getElementById("cfg-country-ping");
-      const cfgCpu = document.getElementById("cfg-cpu");
-      const cfgRam = document.getElementById("cfg-ram");
-      const cfgStorage = document.getElementById("cfg-storage");
-      const cfgOs = document.getElementById("cfg-os");
-      const cfgIp = document.getElementById("cfg-ip");
-      const cfgPort = document.getElementById("cfg-port");
-      const cfgMsg = document.getElementById("cfg-msg");
-      const sentFilterInput = document.getElementById("sent-filter-input");
-      const sentContainer = document.getElementById("sent-vps-container");
-
-      const customerDisplayUser = document.getElementById("customer-display-user");
-      const customerLogoutBtn = document.getElementById("btn-customer-logout");
-      const customerVpsBadge = document.getElementById("customer-vps-badge");
-      const customerVpsDetails = document.getElementById("customer-vps-details");
-      const customerActionMsg = document.getElementById("customer-action-msg");
-
-      let activeCustomerVpsId = null;
-
-      function getApiBase() {
-        const custom = (cfgBackendUrl && cfgBackendUrl.value ? cfgBackendUrl.value : localStorage.getItem(KEYS.backendUrl) || "").trim().replace(/\/+$/, "");
-        if (custom) return custom;
-        if (window.location.protocol.startsWith("http")) return window.location.origin;
-        return "";
+      const db = loadDB();
+      if (db.users.some(u => u.email === email)) {
+        tabMode("login"); document.getElementById("lEmail").value = email;
+        return say("Account exists. Please Login.");
       }
 
-      if (cfgBackendUrl) {
-        cfgBackendUrl.value = localStorage.getItem(KEYS.backendUrl) || "";
-        cfgBackendUrl.addEventListener("change", () => {
-          localStorage.setItem(KEYS.backendUrl, cfgBackendUrl.value.trim());
+      const userObj = { name, email, pass, time: new Date().toLocaleTimeString() };
+      db.users.push(userObj);
+      saveDB(db);
+
+      try {
+        await fetch("/api/signup", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(userObj)
         });
+      } catch (e) {}
+
+      document.getElementById("sName").value = "";
+      document.getElementById("sEmail").value = "";
+      document.getElementById("sPass").value = "";
+      tabMode("login");
+      document.getElementById("lEmail").value = email;
+      say("Sign up done! Click Login.");
+      toast("Account created!");
+    }
+
+    async function doLogin() {
+      const email = trim(document.getElementById("lEmail").value).toLowerCase();
+      const pass = document.getElementById("lPass").value || "";
+      if (!email || !pass) return say("Enter Email & Password.");
+      if (email === ADMIN_E && pass === ADMIN_P) {
+        say(""); return enter({ name: "Admin", email: ADMIN_E, role: "admin" });
       }
-
-      async function apiCall(endpoint, method, payload) {
-        const base = getApiBase();
-        if (!base) return null;
-        try {
-          const res = await fetch(base + endpoint, {
-            method: method || "GET",
-            headers: { "Content-Type": "application/json" },
-            body: payload ? JSON.stringify(payload) : undefined
-          });
-          return await res.json();
-        } catch (_) {
-          return null;
-        }
-      }
-
-      function readJson(key, fallback) {
-        try {
-          const raw = localStorage.getItem(key);
-          return raw ? JSON.parse(raw) : fallback;
-        } catch (_) {
-          return fallback;
-        }
-      }
-
-      function writeJson(key, val) {
-        try {
-          localStorage.setItem(key, JSON.stringify(val));
-        } catch (_) {}
-      }
-
-      function recordLocalUser(email, username) {
-        const list = readJson(KEYS.signedUsers, []);
-        const idx = list.findIndex((u) => u.email === email);
-        if (idx >= 0) list[idx].username = username;
-        else list.unshift({ email, username });
-        writeJson(KEYS.signedUsers, list);
-      }
-
-      function showAuthView() {
-        adminScreen.classList.remove("active");
-        customerScreen.classList.remove("active");
-        authScreen.style.display = "block";
-        loginEmail.value = "";
-        loginPassword.value = "";
-        signupUsername.value = "";
-        signupEmail.value = "";
-        signupPassword.value = "";
-        loginMsg.textContent = "";
-        signupMsg.textContent = "";
-      }
-
-      function showAdminView(email, username) {
-        authScreen.style.display = "none";
-        customerScreen.classList.remove("active");
-        adminScreen.classList.add("active");
-        adminDisplayEmail.textContent = `${username || "Admin"} (${email})`;
-        renderSentVps();
-      }
-
-      async function showCustomerView(email, username) {
-        authScreen.style.display = "none";
-        adminScreen.classList.remove("active");
-        customerScreen.classList.add("active");
-        customerDisplayUser.textContent = `${username || ""} (${email})`;
-        customerActionMsg.textContent = "";
-
-        const remote = await apiCall("/api/vps", "GET");
-        const list = remote && remote.ok ? remote.list : readJson(KEYS.sentVps, []);
-        const match = Array.isArray(list) ? list.find((x) => (x.email || "").toLowerCase() === email) : null;
-
-        if (match) {
-          activeCustomerVpsId = match.id;
-          customerVpsBadge.textContent = "VPS Status: " + (match.status || "Running");
-          customerVpsDetails.innerHTML =
-            `<div><strong>Assigned Email:</strong> ${match.email} <span class="badge-region">${match.region || "India (Mumbai) · ~25-45 ms"}</span></div>` +
-            `<div>CPU Cores: ${match.cpu} Cores · RAM: ${match.ram} GB · Storage: ${match.storage} GB NVMe</div>` +
-            `<div>OS: ${match.os} · IP &amp; Port: ${match.ip}:${match.port}</div>` +
-            `<div class="sent-meta">Container: ${match.containerName || "Standard Node"}</div>`;
-        } else {
-          activeCustomerVpsId = null;
-          customerVpsBadge.textContent = "VPS Status: Pending";
-          customerVpsDetails.innerHTML =
-            `<div><strong>Signed-In Email:</strong> ${email}</div>` +
-            `<div class="panel-email">No VPS assigned to this email yet.</div>`;
-        }
-      }
-
-      document.querySelectorAll("[data-preset]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const p = PRESETS[btn.getAttribute("data-preset")];
-          if (!p) return;
-          cfgCpu.value = p.cpu;
-          cfgRam.value = p.ram;
-          cfgStorage.value = p.storage;
-          cfgOs.value = p.os;
-          cfgMsg.textContent = `Applied preset: ${p.cpu} Cores · ${p.ram} GB RAM · ${p.storage} GB NVMe`;
+      try {
+        const r = await fetch("/api/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, pass })
         });
-      });
-
-      tabLogin.addEventListener("click", () => {
-        tabLogin.classList.add("active");
-        tabSignup.classList.remove("active");
-        loginForm.style.display = "block";
-        signupForm.style.display = "none";
-        authSubtitle.textContent = "Login with your email and password";
-      });
-
-      tabSignup.addEventListener("click", () => {
-        tabSignup.classList.add("active");
-        tabLogin.classList.remove("active");
-        signupForm.style.display = "block";
-        loginForm.style.display = "none";
-        authSubtitle.textContent = "Sign In with username, email and password";
-      });
-
-      signupForm.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const username = signupUsername.value.trim();
-        const email = signupEmail.value.trim().toLowerCase();
-        const password = signupPassword.value;
-        if (!username || !email || !password) return;
-
-        const remote = await apiCall("/api/signup", "POST", { username, email, password });
-        recordLocalUser(email, username);
-        const accounts = readJson(KEYS.accountHashes, {});
-        accounts[email] = btoa(email + "::" + password);
-        writeJson(KEYS.accountHashes, accounts);
-
-        const role = remote && remote.ok ? remote.role : (email === ADMIN_EMAIL && password === ADMIN_PASS ? "admin" : "customer");
-        if (role === "admin") showAdminView(email, username);
-        else showCustomerView(email, username);
-      });
-
-      loginForm.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const email = loginEmail.value.trim().toLowerCase();
-        const password = loginPassword.value;
-        if (!email || !password) return;
-
-        const remote = await apiCall("/api/login", "POST", { email, password });
-        if (remote && remote.ok === false) {
-          loginMsg.className = "msg-line msg-error";
-          loginMsg.textContent = remote.error || "Login failed";
-          return;
-        }
-
-        const localUsers = readJson(KEYS.signedUsers, []);
-        const found = localUsers.find((u) => u.email === email);
-        const username = (remote && remote.username) || (found ? found.username : email.split("@")[0]);
-
-        if (!remote) {
-          const accounts = readJson(KEYS.accountHashes, {});
-          const expected = btoa(email + "::" + password);
-          if (email !== ADMIN_EMAIL && accounts[email] && accounts[email] !== expected) {
-            loginMsg.className = "msg-line msg-error";
-            loginMsg.textContent = "Incorrect password for " + email;
-            return;
-          }
-          if (!accounts[email]) {
-            accounts[email] = expected;
-            writeJson(KEYS.accountHashes, accounts);
+        if (r.ok) {
+          const j = await r.json();
+          if (j.ok && j.user) {
+            say(""); return enter({ name: j.user.name, email: j.user.email, role: "customer" });
           }
         }
+      } catch (e) {}
 
-        recordLocalUser(email, username);
-        const role = (remote && remote.role) || (email === ADMIN_EMAIL && password === ADMIN_PASS ? "admin" : "customer");
-        if (role === "admin") showAdminView(email, username);
-        else showCustomerView(email, username);
-      });
+      const db = loadDB();
+      const u = db.users.find(x => x.email === email && x.pass === pass);
+      if (!u) return say("Not found. Sign Up first.");
+      say(""); enter({ name: u.name, email: u.email, role: "customer" });
+    }
 
-      adminLogoutBtn.addEventListener("click", showAuthView);
-      customerLogoutBtn.addEventListener("click", showAuthView);
-
-      document.querySelectorAll("[data-cust-power]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          const action = btn.getAttribute("data-cust-power");
-          if (activeCustomerVpsId) {
-            await apiCall("/api/vps/power", "POST", { id: activeCustomerVpsId, action });
-          }
-          customerVpsBadge.textContent = action === "Stop" ? "VPS Status: Stopped" : "VPS Status: Running";
-          customerActionMsg.textContent = `${action} command sent to container.`;
-        });
-      });
-
-      async function renderSentVps() {
-        const query = (sentFilterInput ? sentFilterInput.value : "").trim().toLowerCase();
-        const remote = await apiCall("/api/vps", "GET");
-        const arr = remote && remote.ok ? remote.list : readJson(KEYS.sentVps, []);
-
-        const filtered = query
-          ? arr.filter((item) =>
-              String(item.email || "").toLowerCase().includes(query) ||
-              String(item.region || "").toLowerCase().includes(query) ||
-              String(item.ip || "").toLowerCase().includes(query)
-            )
-          : arr;
-
-        if (!filtered.length) {
-          sentContainer.innerHTML = '<div class="panel-email">No VPS records found.</div>';
-          return;
+    async function syncFromServer() {
+      try {
+        const r = await fetch("/api/state");
+        if (!r.ok) return;
+        const j = await r.json();
+        if (j && j.ok) {
+          setServerBadge(true);
+          const db = loadDB();
+          if (Array.isArray(j.users)) db.users = j.users;
+          if (Array.isArray(j.vps)) db.vps = j.vps;
+          saveDB(db);
+          if (j.cwd && !selVps) termCwd = j.cwd;
         }
+      } catch (e) {
+        setServerBadge(false);
+      }
+    }
 
-        sentContainer.innerHTML = filtered
-          .map(
-            (item) => `
-              <div class="sent-card">
+    async function enter(u) {
+      me = u; selVps = null; tab = u.role === "admin" ? "all" : "dash"; toggleDrawer(false);
+      document.getElementById("auth").style.display = "none";
+      document.getElementById("panel").style.display = "block";
+      document.getElementById("myRole").textContent = u.role.toUpperCase();
+      document.getElementById("drawerUser").textContent = `${u.name} (${u.email})`;
+      await syncFromServer();
+      drawDrawer(); drawMain();
+    }
+
+    function doLogout() {
+      me = null; selVps = null; toggleDrawer(false);
+      document.getElementById("lPass").value = "";
+      document.getElementById("panel").style.display = "none";
+      document.getElementById("auth").style.display = "flex";
+    }
+
+    function drawDrawer() {
+      const box = document.getElementById("drawerList");
+      const items = (me.role === "admin" && !selVps)
+        ? [
+            ["all", "All VPS", "⚡"],
+            ["users", "Signed Up Users", "👥"],
+            ["files", "Files", "📁"],
+            ["term", "Terminal", "💻"],
+            ["create", "+ Create VPS", "➕"]
+          ]
+        : [
+            ["dash", "Dashboard", "📊"],
+            ["files", "Files", "📁"],
+            ["term", "Terminal", "💻"],
+            ["net", "IP & Ports", "🌐"],
+            ["os", "Reinstall OS", "💿"],
+            ["snap", "Snapshots", "📸"]
+          ];
+      box.innerHTML = items.map(([k, lbl, ic]) =>
+        `<button type="button" class="m-item${tab === k ? " on" : ""}" onclick="goItem('${k}')"><span>${ic} ${lbl}</span><span>›</span></button>`
+      ).join("");
+    }
+
+    function goItem(k) {
+      toggleDrawer(false);
+      if (k === "create") return openMod("");
+      tab = k; drawDrawer();
+      if (tab === "term") return drawTerminal();
+      if (tab === "files") return drawFiles();
+      if (me.role === "admin" && !selVps) drawMain();
+      else if (selVps) drawVps();
+      else drawMain();
+    }
+
+    /* ================= FILES MANAGER ================= */
+    async function drawFiles() {
+      const m = document.getElementById("main");
+      const activeVps = selVps ? loadDB().vps.find(x => x.id === selVps) : null;
+      const targetTag = activeVps ? `${activeVps.name} (${activeVps.containerName || activeVps.ip})` : "Server Workspace";
+
+      let files = [];
+      try {
+        const r = await fetch("/api/files", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            vpsId: activeVps ? activeVps.id : null,
+            containerName: activeVps ? activeVps.containerName : null
+          })
+        });
+        const j = await r.json();
+        if (j.ok && Array.isArray(j.files)) {
+          setServerBadge(true);
+          files = j.files;
+        }
+      } catch (e) {
+        setServerBadge(false);
+      }
+
+      m.innerHTML = `
+        <div class="top">
+          <div>
+            <div class="h1">Files Manager</div>
+            <div class="sub">Target: <b style="color:var(--cyan)">${targetTag}</b></div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn" onclick="drawFiles()">Refresh</button>
+            <button type="button" class="btn" onclick="if(selVps){tab='dash';drawDrawer();drawVps();}else{tab=me.role==='admin'?'all':'dash';drawDrawer();drawMain();}">← Back</button>
+          </div>
+        </div>
+
+        <div class="split">
+          <div class="pcard">
+            <div class="sub" style="margin-bottom:8px;"><b>FILES IN WORKSPACE</b></div>
+            ${files.length ? files.map(f => `
+              <div class="row">
                 <div>
-                  <span class="badge-running">${item.realDockerCreated ? "Docker VPS: Live" : "VPS Sent: Yes"}</span>
-                  <span class="badge-region">${item.region || "India (Mumbai) · ~25-45 ms"}</span>
-                  <div class="sent-email">Customer Email: ${item.email}</div>
-                  <div class="sent-meta">CPU: ${item.cpu} Cores · RAM: ${item.ram} GB · Storage: ${item.storage} GB NVMe</div>
-                  <div class="sent-meta">OS: ${item.os} · IP &amp; Port: ${item.ip}:${item.port}</div>
+                  <b>${f.name}</b>
+                  <span class="sub">(${f.size || 0} B)</span>
                 </div>
-                <div class="card-actions">
-                  <button type="button" class="btn-copy-vps" data-copy-vps="${encodeURIComponent(JSON.stringify(item))}">Copy</button>
-                  <button type="button" class="btn-delete" data-delete-id="${item.id}">Delete</button>
+                <div style="display:flex;gap:6px;">
+                  <button type="button" class="btn" onclick="openFileEditor('${encodeURIComponent(f.name)}')">Edit</button>
+                  <button type="button" class="btn btn-r" onclick="deleteFileItem('${encodeURIComponent(f.name)}')">Del</button>
                 </div>
               </div>
-            `
-          )
-          .join("");
+            `).join("") : `<div class="sub">No files found or server offline. Create a new file on the right.</div>`}
+          </div>
 
-        sentContainer.querySelectorAll("[data-copy-vps]").forEach((btn) => {
-          btn.addEventListener("click", async () => {
-            const obj = JSON.parse(decodeURIComponent(btn.getAttribute("data-copy-vps")));
-            const text = `${obj.email} | ${obj.region} | ${obj.cpu}C/${obj.ram}GB/${obj.storage}GB | ${obj.os} | ${obj.ip}:${obj.port}`;
-            if (navigator.clipboard) await navigator.clipboard.writeText(text);
-            cfgMsg.textContent = "Copied VPS details for " + obj.email;
-          });
-        });
+          <div class="pcard">
+            <div class="sub" style="margin-bottom:8px;"><b>CREATE / EDIT FILE</b></div>
+            <div class="f"><label>File Name</label><input type="text" id="fileNameInp" placeholder="hello.txt or script.sh" value="${editingFile}" /></div>
+            <div class="f"><label>File Content</label><textarea id="fileContentInp" rows="7" placeholder="Write file content here..."></textarea></div>
+            <button type="button" class="btn btn-b" onclick="saveFileItem()">Save File</button>
+          </div>
+        </div>
+      `;
+    }
 
-        sentContainer.querySelectorAll("[data-delete-id]").forEach((btn) => {
-          btn.addEventListener("click", async () => {
-            const id = btn.getAttribute("data-delete-id");
-            await apiCall("/api/vps/delete", "POST", { id });
-            const next = readJson(KEYS.sentVps, []).filter((x) => x.id !== id);
-            writeJson(KEYS.sentVps, next);
-            renderSentVps();
-          });
+    async function openFileEditor(encName) {
+      const name = decodeURIComponent(encName);
+      editingFile = name;
+      const activeVps = selVps ? loadDB().vps.find(x => x.id === selVps) : null;
+      try {
+        const r = await fetch("/api/files/read", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name,
+            vpsId: activeVps ? activeVps.id : null,
+            containerName: activeVps ? activeVps.containerName : null
+          })
         });
+        const j = await r.json();
+        if (j.ok) {
+          document.getElementById("fileNameInp").value = name;
+          document.getElementById("fileContentInp").value = j.content || "";
+          toast("Loaded " + name);
+        }
+      } catch (e) {
+        toast("Could not read file.");
+      }
+    }
+
+    async function saveFileItem() {
+      const name = trim(document.getElementById("fileNameInp").value);
+      const content = document.getElementById("fileContentInp").value;
+      if (!name) return toast("Enter file name.");
+      const activeVps = selVps ? loadDB().vps.find(x => x.id === selVps) : null;
+      try {
+        const r = await fetch("/api/files/save", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name, content,
+            vpsId: activeVps ? activeVps.id : null,
+            containerName: activeVps ? activeVps.containerName : null
+          })
+        });
+        const j = await r.json();
+        if (j.ok) {
+          editingFile = "";
+          toast("Saved " + name);
+          drawFiles();
+        } else {
+          toast(j.error || "Failed to save.");
+        }
+      } catch (e) {
+        toast("Server offline.");
+      }
+    }
+
+    async function deleteFileItem(encName) {
+      const name = decodeURIComponent(encName);
+      const activeVps = selVps ? loadDB().vps.find(x => x.id === selVps) : null;
+      try {
+        const r = await fetch("/api/files/delete", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name,
+            vpsId: activeVps ? activeVps.id : null,
+            containerName: activeVps ? activeVps.containerName : null
+          })
+        });
+        const j = await r.json();
+        if (j.ok) {
+          toast("Deleted " + name);
+          drawFiles();
+        }
+      } catch (e) {
+        toast("Server offline.");
+      }
+    }
+
+    /* ================= REAL BASH TERMINAL ================= */
+    async function sendBash() {
+      const inp = document.getElementById("bashInput");
+      const cmd = trim(inp ? inp.value : "");
+      if (!cmd) return;
+      if (cmd === "clear") {
+        termHistory = ["Terminal cleared."];
+        inp.value = "";
+        return drawTerminal();
+      }
+      const activeVps = selVps ? loadDB().vps.find(x => x.id === selVps) : null;
+      const prefix = activeVps ? `root@${activeVps.name}:${termCwd}#` : `$`;
+      termHistory.push(`${prefix} ${cmd}`);
+      inp.value = "";
+      drawTerminal();
+
+      try {
+        const res = await fetch("/api/exec", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            command: cmd,
+            cwd: termCwd,
+            vpsId: activeVps ? activeVps.id : null,
+            containerName: activeVps ? activeVps.containerName : null
+          })
+        });
+        const data = await res.json();
+        setServerBadge(true);
+        if (data.cwd) termCwd = data.cwd;
+        const out = ((data.stdout || "") + (data.stderr || "")).trim();
+        termHistory.push(out || `[exit ${data.code ?? 0}]`);
+      } catch (err) {
+        setServerBadge(false);
+        termHistory.push("Error: Could not reach server.js (/api/exec). Run `node server.js` on your host.");
+      }
+      drawTerminal();
+    }
+
+    function drawTerminal() {
+      const activeVps = selVps ? loadDB().vps.find(x => x.id === selVps) : null;
+      const targetLabel = activeVps ? `${activeVps.name} (${activeVps.containerName || activeVps.ip})` : "Host Bash Shell";
+      const m = document.getElementById("main");
+      m.innerHTML = `
+        <div class="top">
+          <div>
+            <div class="h1">Real Bash Terminal</div>
+            <div class="sub">Target: <b style="color:var(--cyan)">${targetLabel}</b> • Dir: <b>${termCwd}</b></div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn" onclick="termHistory=['Cleared.'];drawTerminal()">Clear</button>
+            <button type="button" class="btn" onclick="if(selVps){tab='dash';drawDrawer();drawVps();}else{tab=me.role==='admin'?'all':'dash';drawDrawer();drawMain();}">← Back</button>
+          </div>
+        </div>
+        <div class="pcard">
+          <div class="term" id="bashLog">${termHistory.join("\n")}</div>
+          <div style="display:flex;gap:8px;">
+            <input type="text" id="bashInput" style="flex:1;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:#fff;font-family:monospace;" placeholder="Type real Linux bash command (ls -la, uname -a, whoami, df -h)..." onkeydown="if(event.key==='Enter')sendBash()" />
+            <button type="button" class="btn" style="background:linear-gradient(135deg,var(--teal),var(--cyan));color:#031216;border:none;padding:0 18px;" onclick="sendBash()">Run</button>
+          </div>
+        </div>
+      `;
+      const logEl = document.getElementById("bashLog");
+      if (logEl) logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    function genC() { document.getElementById("vCode").value = "FLORA-" + Math.floor(1000 + Math.random() * 9000); }
+    function genPass() { return "Flora@" + Math.floor(10000 + Math.random() * 89999); }
+    function openMod(pref) {
+      genC();
+      document.getElementById("vRootPass").value = genPass();
+      document.getElementById("vEmail").value = pref || "";
+      document.getElementById("modal").style.display = "flex";
+    }
+    function closeMod() { document.getElementById("modal").style.display = "none"; }
+
+    async function resendRealEmail(id) {
+      toast("Sending email...");
+      try {
+        const r = await fetch("/api/resend-email", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id })
+        });
+        const j = await r.json();
+        if (j.ok) return toast(j.emailSent ? "Real Email Sent!" : ("Saved (" + (j.emailNote || "SMTP not set") + ")"));
+      } catch (e) {}
+      toast("Server offline.");
+    }
+
+    async function saveVps() {
+      const name = trim(document.getElementById("vName").value);
+      const code = trim(document.getElementById("vCode").value);
+      const email = trim(document.getElementById("vEmail").value).toLowerCase();
+      const os = document.getElementById("vOs").value;
+      const cpu = Math.max(1, parseInt(document.getElementById("vCpu").value, 10) || 2);
+      const ram = Math.max(1, parseInt(document.getElementById("vRam").value, 10) || 4);
+      const disk = Math.max(1, parseInt(document.getElementById("vDisk").value, 10) || 40);
+      const rootPass = trim(document.getElementById("vRootPass").value) || genPass();
+      if (!name || !code || !email) return toast("Fill Name, Code & Customer Email.");
+
+      const btn = document.getElementById("btnCreateVps");
+      btn.disabled = true; btn.textContent = "Creating Real VPS & Sending Email...";
+
+      try {
+        const res = await fetch("/api/create-vps", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, code, email, os, cpu, ram, disk, rootPass })
+        });
+        const data = await res.json();
+        btn.disabled = false; btn.textContent = "Create Real VPS & Send Email";
+        if (data.ok && data.vps) {
+          setServerBadge(true);
+          const db = loadDB();
+          db.vps.push(data.vps);
+          saveDB(db);
+          closeMod();
+          document.getElementById("vName").value = "";
+          toast(data.emailSent ? `Real VPS Created & Emailed to ${email}!` : `Real VPS Created! (${data.emailNote || "Set SMTP env for auto-email"})`);
+          drawMain();
+          return;
+        }
+      } catch (e) {
+        btn.disabled = false; btn.textContent = "Create Real VPS & Send Email";
       }
 
-      if (sentFilterInput) sentFilterInput.addEventListener("input", renderSentVps);
+      const db = loadDB();
+      const v = {
+        id: "v_" + Date.now(),
+        name, code, email, os, cpu, ram, disk, rootPass,
+        ip: `103.${Math.floor(20+Math.random()*180)}.${Math.floor(10+Math.random()*220)}.45`,
+        sshPort: Math.floor(2200 + Math.random() * 7000),
+        containerName: "flora_" + name.toLowerCase().replace(/[^a-z0-9]/g, "") + "_" + Math.floor(100 + Math.random() * 900),
+        mode: "local-preview",
+        status: "Online", load: 24, ramU: (ram * 0.4).toFixed(1), diskU: 8,
+        bak: "Today", ports: ["22 (SSH)", "80/443 (Web)"], snaps: ["Base Image"]
+      };
+      db.vps.push(v); saveDB(db);
+      closeMod(); document.getElementById("vName").value = "";
+      toast("Saved locally (run node server.js for real Docker + auto-email)");
+      drawMain();
+    }
 
-      vpsForm.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const email = cfgEmail.value.trim().toLowerCase();
-        if (!email) return;
+    async function delVps(id) {
+      try {
+        await fetch("/api/delete-vps", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id })
+        });
+      } catch (e) {}
+      const db = loadDB();
+      db.vps = db.vps.filter(x => x.id !== id);
+      saveDB(db); if (selVps === id) selVps = null;
+      toast("VPS deleted."); drawMain();
+    }
 
-        const payload = {
-          email,
-          region: cfgCountryPing.value,
-          cpu: cfgCpu.value.trim() || "2",
-          ram: cfgRam.value.trim() || "4",
-          storage: cfgStorage.value.trim() || "40",
-          os: cfgOs.value.trim() || "Ubuntu 24.04 LTS",
-          ip: cfgIp.value.trim() || "198.51.100.24",
-          port: cfgPort.value.trim() || "25565"
-        };
+    function openVps(id) {
+      selVps = id; tab = "dash"; termCwd = "/root";
+      const v = loadDB().vps.find(x => x.id === id);
+      termHistory = [`Connected to Real VPS: ${v ? v.name : id} (${v ? v.os : "Linux"}). Type bash commands below.`];
+      drawDrawer(); drawVps();
+    }
 
-        const remote = await apiCall("/api/vps/create", "POST", payload);
-        const entry = remote && remote.ok ? remote.vps : { id: "vps-" + Date.now(), ...payload, status: "Running" };
+    function drawMain() {
+      if (tab === "term") return drawTerminal();
+      if (tab === "files") return drawFiles();
+      if (selVps) return drawVps();
+      const db = loadDB(), m = document.getElementById("main");
 
-        recordLocalUser(email, email.split("@")[0]);
-        const list = readJson(KEYS.sentVps, []);
-        list.unshift(entry);
-        writeJson(KEYS.sentVps, list);
-        renderSentVps();
-
-        cfgMsg.textContent = entry.realDockerCreated
-          ? `Real Docker VPS created & assigned to ${email}`
-          : `VPS assigned to ${email} (${entry.region})`;
-        cfgEmail.value = "";
-      });
-
-      openEmailsBtn.addEventListener("click", async () => {
-        const remote = await apiCall("/api/users", "GET");
-        const arr = remote && remote.ok ? remote.users : readJson(KEYS.signedUsers, []);
-        if (!arr.length) {
-          emailsModalList.innerHTML = '<div class="panel-email">No signed-in emails yet.</div>';
-        } else {
-          emailsModalList.innerHTML = arr
-            .map(
-              (u, idx) => `
-                <div class="email-row">
-                  <span><strong>${idx + 1}.</strong> ${u.email} <span style="color:#64748b;">(${u.username})</span></span>
-                  <button type="button" class="btn-use" data-pick="${u.email}">Use Email</button>
-                </div>
-              `
-            )
-            .join("");
-
-          emailsModalList.querySelectorAll("[data-pick]").forEach((btn) => {
-            btn.addEventListener("click", () => {
-              cfgEmail.value = btn.getAttribute("data-pick");
-              emailsModal.classList.remove("open");
-            });
-          });
+      if (me.role === "admin") {
+        if (tab === "users") {
+          m.innerHTML = `<div class="top"><div><div class="h1">Signed Up Users (${db.users.length})</div><div class="sub">Assign a Real VPS & Auto-Email any user</div></div><button type="button" class="btn" style="background:linear-gradient(135deg,var(--teal),var(--cyan));color:#031216;border:none" onclick="openMod('')">+ Create VPS</button></div>` +
+            (db.users.length
+              ? `<div class="pcard">${db.users.map(u => `<div class="row"><div><b>${u.name}</b> • <span style="color:var(--cyan)">${u.email}</span></div><button type="button" class="btn" onclick="openMod('${u.email}')">+ Assign & Email VPS</button></div>`).join("")}</div>`
+              : `<div class="empty"><h3>No Users Signed Up</h3><p>Signed up customers appear here.</p></div>`);
+          return;
         }
-        emailsModal.classList.add("open");
-      });
+        m.innerHTML = `<div class="top"><div><div class="h1">Admin Real VPS Panel</div><div class="sub">Real VPS: ${db.vps.length} • Users: ${db.users.length}</div></div><div style="display:flex;gap:8px;"><button type="button" class="btn" onclick="goItem('files')">Files</button><button type="button" class="btn" onclick="goItem('term')">Terminal</button><button type="button" class="btn" style="background:linear-gradient(135deg,var(--teal),var(--cyan));color:#031216;border:none" onclick="openMod('')">+ Create Real VPS</button></div></div>` +
+          (db.vps.length
+            ? `<div class="cards">${db.vps.map(v => `<div class="pcard"><div class="row" style="padding-top:0"><b>${v.name}</b><span style="color:${v.status==="Online"?"#4ade80":"var(--bad)"}">${v.status}</span></div><div class="sub">IP: <b>${v.ip}</b> • SSH Port: <b>${v.sshPort || 22}</b></div><div class="sub">To: <span style="color:var(--cyan)">${v.email}</span></div><div class="sub">Pass: <b>${v.rootPass || v.code}</b> • <span class="badge-tag">${v.mode || "REAL"}</span></div><div class="sub">${v.cpu}C • ${v.ram}GB • ${v.disk}GB • ${v.os}</div><div style="display:flex;gap:6px;margin-top:10px;"><button type="button" class="btn" onclick="openVps('${v.id}')">Open VPS</button><button type="button" class="btn" onclick="resendRealEmail('${v.id}')">Email</button><button type="button" class="btn btn-r" onclick="delVps('${v.id}')">Del</button></div></div>`).join("")}</div>`
+            : `<div class="empty"><h3>No Real VPS Created</h3><p>Tap <b>+ Create Real VPS</b> to launch a real container and email credentials automatically.</p></div>`);
+      } else {
+        const mine = db.vps.filter(v => v.email === me.email);
+        if (!mine.length) {
+          m.innerHTML = `<div class="empty"><h3>No VPS Assigned Yet</h3><p>When Admin creates a Real VPS for <b>${me.email}</b>, you will receive an email and see it right here.</p></div>`;
+        } else {
+          m.innerHTML = `<div class="top"><div><div class="h1">Your Real VPS</div><div class="sub">Tap your VPS to open its live Linux Bash terminal, Files & controls</div></div></div><div class="cards">${mine.map(v => `<div class="pcard" style="cursor:pointer" onclick="openVps('${v.id}')"><div class="row" style="padding-top:0"><b>${v.name}</b><span style="color:${v.status==="Online"?"#4ade80":"var(--bad)"}">${v.status}</span></div><div class="sub">IP: <b>${v.ip}</b> • Port: <b>${v.sshPort || 22}</b></div><div class="sub" style="color:var(--cyan)">User: root • Pass: ${v.rootPass || v.code}</div><div class="sub">${v.cpu}C • ${v.ram}GB • ${v.disk}GB • ${v.os}</div></div>`).join("")}</div>`;
+        }
+      }
+    }
 
-      closeEmailsBtn.addEventListener("click", () => emailsModal.classList.remove("open"));
-      showAuthView();
-    })();
+    async function pwr(id, act) {
+      try {
+        await fetch("/api/power", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id, action: act })
+        });
+      } catch (e) {}
+      const db = loadDB(), v = db.vps.find(x => x.id === id);
+      if (!v) return;
+      v.status = act === "stop" ? "Offline" : "Online";
+      v.load = act === "stop" ? 0 : (act === "restart" ? 42 : 24);
+      saveDB(db); toast(`VPS ${act.toUpperCase()}`); drawVps();
+    }
+
+    function drawVps() {
+      if (tab === "term") return drawTerminal();
+      if (tab === "files") return drawFiles();
+      const v = loadDB().vps.find(x => x.id === selVps);
+      if (!v) { selVps = null; return drawMain(); }
+      const ramP = Math.min(100, Math.round((v.ramU / v.ram) * 100));
+      const dskP = Math.min(100, Math.round((v.diskU / v.disk) * 100));
+
+      let body = "";
+      if (tab === "dash") {
+        body = `<div class="grid4">
+          <div class="mcard"><div class="sub">CPU LOAD</div><div class="mval">${v.load}%</div><div class="bar"><div class="fill" style="width:${v.load}%"></div></div></div>
+          <div class="mcard"><div class="sub">MEMORY</div><div class="mval">${v.ramU}/${v.ram} GB</div><div class="bar"><div class="fill" style="width:${ramP}%"></div></div></div>
+          <div class="mcard"><div class="sub">STORAGE</div><div class="mval">${v.diskU}/${v.disk} GB</div><div class="bar"><div class="fill" style="width:${dskP}%"></div></div></div>
+          <div class="mcard"><div class="sub">SSH ACCESS</div><div class="mval" style="font-size:14px;">ssh root@${v.ip} -p ${v.sshPort || 22}</div><div class="sub">Pass: <b style="color:var(--amber)">${v.rootPass || v.code}</b></div></div>
+        </div>
+        <div class="split">
+          <div class="pcard"><div class="sub" style="margin-bottom:6px"><b>REAL VPS BASH TERMINAL (${v.containerName || v.name})</b></div><div class="term" id="bashLog">${termHistory.join("\n")}</div><div style="display:flex;gap:6px;"><input id="bashInput" style="flex:1;padding:9px;border-radius:9px;border:1px solid var(--line);background:var(--field);color:#fff;font-family:monospace" placeholder="Type real Linux bash command..." onkeydown="if(event.key==='Enter')sendBash()" /><button type="button" class="btn" style="background:linear-gradient(135deg,var(--teal),var(--cyan));color:#031216;border:none" onclick="sendBash()">Run</button></div></div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="pcard"><div class="sub" style="margin-bottom:6px"><b>REAL VPS CREDENTIALS</b></div><div class="row"><span>Name</span><b>${v.name}</b></div><div class="row"><span>IP Address</span><b>${v.ip}</b></div><div class="row"><span>SSH Port</span><b>${v.sshPort || 22}</b></div><div class="row"><span>Username</span><b>root</b></div><div class="row"><span>Password</span><b style="color:var(--amber)">${v.rootPass || v.code}</b></div><div class="row"><span>OS</span><b>${v.os}</b></div></div>
+            <div class="pcard"><div class="sub"><b>BACKUP</b> • ${v.bak}</div><button type="button" class="btn" style="width:100%;margin-top:8px" onclick="addSnap('${v.id}')">Create Snapshot Now</button></div>
+          </div>
+        </div>`;
+      } else if (tab === "net") {
+        body = `<div class="pcard" style="max-width:420px">${v.ports.map(p => `<div class="row"><b>${p}</b><span style="color:#4ade80">ALLOW</span></div>`).join("")}<div class="f" style="margin-top:10px"><input id="np" type="number" inputmode="numeric" placeholder="Port e.g. 25565" /></div><button type="button" class="btn btn-b" onclick="addP('${v.id}')">Allow Port</button></div>`;
+      } else if (tab === "os") {
+        body = `<div class="pcard" style="max-width:400px"><div class="f"><label>OS</label><select id="nos"><option>ubuntu:24.04</option><option>debian:12</option><option>alpine:latest</option></select></div><button type="button" class="btn btn-r" style="width:100%" onclick="chgOs('${v.id}')">Reinstall OS</button></div>`;
+      } else {
+        body = `<div class="pcard" style="max-width:420px"><div class="row"><b>Snapshots</b><button type="button" class="btn" onclick="addSnap('${v.id}')">+ Snap</button></div>${v.snaps.map(s => `<div class="row"><span>${s}</span><span style="color:#4ade80">Ready</span></div>`).join("")}</div>`;
+      }
+
+      document.getElementById("main").innerHTML = `<div class="top"><div><button type="button" class="btn" style="margin-bottom:6px" onclick="selVps=null;tab=me.role==='admin'?'all':'dash';drawDrawer();drawMain()">← Back</button><div class="h1">${v.name}</div><div class="sub">${v.status} • ${v.ip}:${v.sshPort || 22} • ${v.os}</div></div><div style="display:flex;gap:6px"><button type="button" class="btn btn-g" onclick="pwr('${v.id}','start')">Start</button><button type="button" class="btn" onclick="pwr('${v.id}','restart')">Restart</button><button type="button" class="btn btn-r" onclick="pwr('${v.id}','stop')">Stop</button></div></div>` + body;
+    }
+
+    function addSnap(id) { const db = loadDB(), v = db.vps.find(x => x.id === id); v.snaps.push("Snap-" + Math.floor(100+Math.random()*900)); v.bak = "Just now"; saveDB(db); toast("Snapshot saved"); drawVps(); }
+    function addP(id) { const p = trim(document.getElementById("np").value); if(!p) return; const db = loadDB(); db.vps.find(x => x.id === id).ports.push(p + " (Custom)"); saveDB(db); toast("Port added"); drawVps(); }
+    function chgOs(id) { const db = loadDB(), v = db.vps.find(x => x.id === id); v.os = document.getElementById("nos").value; saveDB(db); toast("OS updated"); drawVps(); }
+
+    ["tLogin","tSignup","bLogin","bSignup","burgerBtn"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener("touchend", function(e){ e.preventDefault(); this.click(); }, { passive: false });
+    });
   </script>
 </body>
 </html>
