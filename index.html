@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pterodactyl Panel — Flora Node</title>
+  <style>
+    :root {
+      --bg: #f3f7fd;
+      --white: #ffffff;
+      --blue: #1d6ef2;
+      --blue-dark: #134eb3;
+      --blue-mid: #3b82f6;
+      --blue-soft: #eaf2ff;
+      --blue-tint: #f4f8ff;
+      --text: #0f172a;
+      --muted: #556780;
+      --line: #dbe7f8;
+      --ok: #0e9f6e;
+      --warn: #d97706;
+      --danger: #dc2626;
+      --shadow-sm: 0 3px 12px rgba(29, 110, 242, 0.05);
+      --shadow-md: 0 10px 26px rgba(29, 110, 242, 0.10);
+      --shadow-lg: 0 18px 40px rgba(29, 110, 242, 0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    @keyframes fadeSlide {
+      0% { opacity: 0; transform: translateY(10px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    .hidden { display: none !important; }
+
+    .btn-blue {
+      background: linear-gradient(135deg, var(--blue) 0%, var(--blue-dark) 100%);
+      color: #ffffff; border: none; padding: 9px 16px; border-radius: 7px;
+      font-size: 13px; font-weight: 700; cursor: pointer; box-shadow: var(--shadow-sm);
+      transition: transform 0.15s ease, filter 0.18s ease, box-shadow 0.18s ease;
+    }
+    .btn-blue:hover { transform: translateY(-1px); filter: brightness(1.05); box-shadow: var(--shadow-md); }
+    .btn-blue:active { transform: translateY(0) scale(0.98); }
+
+    .btn-outline {
+      background: var(--white); color: var(--blue-dark); border: 1px solid #c9dcf9;
+      padding: 8px 14px; border-radius: 7px; font-size: 13px; font-weight: 600; cursor: pointer;
+      transition: background 0.16s ease, border-color 0.16s ease;
+    }
+    .btn-outline:hover { background: var(--blue-soft); border-color: var(--blue-mid); }
+
+    .btn-warn {
+      background: #fffbeb; color: var(--warn); border: 1px solid #fde68a;
+      padding: 8px 14px; border-radius: 7px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .btn-warn:hover { background: #fef3c7; }
+
+    .btn-danger {
+      background: #fff5f5; color: var(--danger); border: 1px solid #fecaca;
+      padding: 8px 14px; border-radius: 7px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .btn-danger:hover { background: #fee2e2; }
+
+    label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin: 11px 0 5px; text-transform: uppercase; letter-spacing: 0.3px; }
+    input, select, textarea {
+      width: 100%; padding: 9px 12px; border: 1px solid #cbd9ee; border-radius: 7px;
+      font-size: 13.5px; color: var(--text); background: var(--white);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(29, 110, 242, 0.14); }
+
+    .auth-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .auth-card {
+      width: 100%; max-width: 420px; background: var(--white); border: 1px solid var(--line);
+      border-top: 4px solid var(--blue); border-radius: 12px; padding: 30px; box-shadow: var(--shadow-lg);
+      animation: fadeSlide 0.3s ease;
+    }
+    .auth-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+    .auth-brand h1 { font-size: 20px; font-weight: 800; color: var(--text); }
+    .auth-sub { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+    .auth-footer {
+      margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 12.5px; color: var(--muted);
+    }
+
+    .topbar {
+      height: 58px; background: var(--white); border-bottom: 1px solid var(--line);
+      padding: 0 18px; display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 30;
+    }
+    .tb-left { display: flex; align-items: center; gap: 10px; }
+    .tb-logo { font-size: 16px; font-weight: 900; color: var(--blue-dark); cursor: pointer; display: flex; align-items: center; gap: 8px; }
+    .tb-right { display: flex; align-items: center; gap: 6px; }
+    .icon-btn {
+      background: var(--blue-tint); color: var(--blue-dark); border: 1px solid #cfe0fa;
+      padding: 7px 11px; border-radius: 7px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .icon-btn:hover { background: var(--blue-soft); }
+    .icon-btn.active { background: var(--blue); color: #ffffff; border-color: var(--blue); }
+
+    .subnav {
+      background: var(--white); border-bottom: 1px solid var(--line); padding: 0 18px;
+      display: flex; gap: 4px; overflow-x: auto;
+    }
+    .subnav-item {
+      background: transparent; border: none; border-bottom: 3px solid transparent;
+      padding: 12px 13px; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; white-space: nowrap;
+    }
+    .subnav-item:hover { color: var(--blue); }
+    .subnav-item.active { color: var(--blue-dark); border-bottom-color: var(--blue); font-weight: 700; }
+
+    .container { max-width: 1220px; margin: 0 auto; padding: 22px 18px 60px; animation: fadeSlide 0.25s ease; }
+
+    .srv-card {
+      background: var(--white); border: 1px solid var(--line); border-left: 4px solid var(--blue);
+      border-radius: 10px; padding: 16px 18px; margin-bottom: 12px; box-shadow: var(--shadow-sm);
+      display: grid; grid-template-columns: 2fr 1.2fr 1fr 1fr auto; gap: 12px; align-items: center;
+      cursor: pointer; transition: transform 0.16s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .srv-card:hover { transform: translateY(-2px); border-color: var(--blue-mid); box-shadow: var(--shadow-md); }
+    .badge-run { display: inline-block; background: #ecfdf5; color: var(--ok); border: 1px solid #a7f3d0; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+    .badge-stop { display: inline-block; background: #fffbeb; color: var(--warn); border: 1px solid #fde68a; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+
+    .console-grid { display: grid; grid-template-columns: 1fr 270px; gap: 18px; }
+    .terminal-wrap { background: var(--white); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; box-shadow: var(--shadow-sm); }
+    .terminal-screen {
+      background: #f6faff; color: #0f172a; padding: 16px; height: 350px; overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; line-height: 1.6; white-space: pre-wrap;
+    }
+    .terminal-input-row { display: flex; border-top: 1px solid var(--line); background: var(--white); padding: 8px; gap: 8px; }
+    .terminal-input-row input { border: 1px solid #d5e3f8; font-family: ui-monospace, monospace; font-size: 12.5px; }
+
+    .stat-card { background: var(--white); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin-bottom: 10px; box-shadow: var(--shadow-sm); }
+    .stat-lbl { font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .stat-val { font-size: 16px; font-weight: 800; color: var(--text); margin-top: 4px; }
+
+    .card { background: var(--white); border: 1px solid var(--line); border-radius: 10px; padding: 18px; box-shadow: var(--shadow-sm); margin-bottom: 16px; overflow-x: auto; }
+    .card h3 { font-size: 16px; font-weight: 800; margin-bottom: 10px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+    th { font-size: 11.5px; text-transform: uppercase; color: var(--muted); background: var(--blue-tint); }
+
+    .toast {
+      position: fixed; bottom: 18px; right: 18px; background: var(--blue-dark); color: #ffffff;
+      padding: 11px 16px; border-radius: 8px; font-size: 13px; font-weight: 600;
+      box-shadow: var(--shadow-lg); z-index: 99; display: none;
+    }
+
+    @media (max-width: 860px) {
+      .srv-card { grid-template-columns: 1fr; }
+      .console-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- STEP 1: SIGN UP PAGE -->
+  <section class="auth-wrap" id="view-signup">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <rect x="1" y="1" width="26" height="26" rx="7" fill="#EAF2FF" stroke="#1D6EF2" stroke-width="2"/>
+          <path d="M14 6L21 10V18L14 22L7 18V10L14 6Z" fill="#FFFFFF" stroke="#1D6EF2" stroke-width="1.8"/>
+          <circle cx="14" cy="14" r="2.3" fill="#1D6EF2"/>
+        </svg>
+        <h1>Sign Up</h1>
+      </div>
+      <p class="auth-sub">Create your account first, then login to open the panel.</p>
+
+      <label>Username</label>
+      <input id="regUser" type="text" autocomplete="off" />
+
+      <label>Email</label>
+      <input id="regEmail" type="email" autocomplete="off" />
+
+      <label>Password</label>
+      <input id="regPass" type="password" autocomplete="off" />
+
+      <div style="margin-top:18px;">
+        <button class="btn-blue" style="width:100%;" onclick="doSignup()">SIGN UP</button>
+      </div>
+      <div id="signupMsg" style="margin-top:12px; font-size:12.5px; color:var(--danger); font-weight:600;"></div>
+
+      <div class="auth-footer">
+        <span>Already have an account?</span>
+        <button class="btn-outline" onclick="showLoginPage()">Go to Login</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 2: LOGIN PAGE -->
+  <section class="auth-wrap hidden" id="view-login">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <rect x="1" y="1" width="26" height="26" rx="7" fill="#EAF2FF" stroke="#1D6EF2" stroke-width="2"/>
+          <path d="M14 6L21 10V18L14 22L7 18V10L14 6Z" fill="#FFFFFF" stroke="#1D6EF2" stroke-width="1.8"/>
+          <circle cx="14" cy="14" r="2.3" fill="#1D6EF2"/>
+        </svg>
+        <h1>Login to Continue</h1>
+      </div>
+      <p class="auth-sub">Enter your registered email or username and password.</p>
+
+      <label>Email or Username</label>
+      <input id="loginEmail" type="text" autocomplete="off" />
+
+      <label>Password</label>
+      <input id="loginPass" type="password" autocomplete="off" onkeydown="if(event.key==='Enter') doLogin()" />
+
+      <div style="margin-top:18px;">
+        <button class="btn-blue" style="width:100%;" onclick="doLogin()">LOGIN</button>
+      </div>
+      <div id="loginErr" style="margin-top:12px; font-size:12.5px; color:var(--danger); font-weight:600;"></div>
+
+      <div class="auth-footer">
+        <span>Need a new account?</span>
+        <button class="btn-outline" onclick="showSignupPage()">Sign Up</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 3: PTERODACTYL PANEL -->
+  <section class="hidden" id="view-panel">
+    <header class="topbar">
+      <div class="tb-left">
+        <div class="tb-logo" onclick="openClientServers()">
+          <svg width="22" height="22" viewBox="0 0 28 28" fill="none">
+            <rect x="1" y="1" width="26" height="26" rx="7" fill="#EAF2FF" stroke="#1D6EF2" stroke-width="2"/>
+            <path d="M14 6L21 10V18L14 22L7 18V10L14 6Z" fill="#FFFFFF" stroke="#1D6EF2" stroke-width="1.8"/>
+          </svg>
+          <span>Pterodactyl</span>
+        </div>
+        <span id="dockerBadge" style="font-size:11.5px; color:var(--muted);">Ready</span>
+      </div>
+
+      <div class="tb-right">
+        <button class="icon-btn active" id="navBtn-servers" onclick="openClientServers()">Servers</button>
+        <button class="icon-btn" id="navBtn-account" onclick="openAccountView()">Account</button>
+        <button class="icon-btn hidden" id="navBtn-admin" onclick="openAdminArea('overview')">Admin</button>
+        <button class="btn-danger" onclick="doLogout()">Logout</button>
+      </div>
+    </header>
+
+    <nav class="subnav hidden" id="subnav-server">
+      <button class="subnav-item active" data-stab="console" onclick="openServerTab('console')">Console</button>
+      <button class="subnav-item" data-stab="files" onclick="openServerTab('files')">Files</button>
+      <button class="subnav-item" data-stab="databases" onclick="openServerTab('databases')">Databases</button>
+      <button class="subnav-item" data-stab="schedules" onclick="openServerTab('schedules')">Schedules</button>
+      <button class="subnav-item" data-stab="users" onclick="openServerTab('users')">Users</button>
+      <button class="subnav-item" data-stab="backups" onclick="openServerTab('backups')">Backups</button>
+      <button class="subnav-item" data-stab="network" onclick="openServerTab('network')">Network</button>
+      <button class="subnav-item" data-stab="startup" onclick="openServerTab('startup')">Startup</button>
+      <button class="subnav-item" data-stab="settings" onclick="openServerTab('settings')">Settings</button>
+    </nav>
+
+    <nav class="subnav hidden" id="subnav-admin">
+      <button class="subnav-item active" data-atab="overview" onclick="openAdminArea('overview')">Overview</button>
+      <button class="subnav-item" data-atab="nodes" onclick="openAdminArea('nodes')">Nodes</button>
+      <button class="subnav-item" data-atab="servers" onclick="openAdminArea('servers')">Servers</button>
+      <button class="subnav-item" data-atab="users" onclick="openAdminArea('users')">Users</button>
+    </nav>
+
+    <main class="container" id="area-servers">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:18px;">
+        <div>
+          <h2 style="font-size:21px; font-weight:800;">Your Servers</h2>
+          <p style="font-size:13px; color:var(--muted);">Select a server to open Console, File Manager, Backups, Network, and Startup controls.</p>
+        </div>
+        <button class="btn-blue hidden" id="quickAdminNewSrv" onclick="openAdminArea('servers')">+ Create Server (Admin)</button>
+      </div>
+      <div id="serverListContainer"></div>
+    </main>
+
+    <main class="container hidden" id="area-server-detail">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:18px;">
+        <div>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <h2 id="sdName" style="font-size:21px; font-weight:800;">Server</h2>
+            <span id="sdBadge" class="badge-run">RUNNING</span>
+          </div>
+          <div id="sdSub" style="font-size:12.5px; color:var(--muted); margin-top:3px;"></div>
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn-blue" onclick="serverPower('start')">Start</button>
+          <button class="btn-outline" onclick="serverPower('restart')">Restart</button>
+          <button class="btn-warn" onclick="serverPower('stop')">Stop</button>
+          <button class="btn-danger" onclick="serverPower('kill')">Kill</button>
+        </div>
+      </div>
+
+      <div id="stab-console" class="console-grid">
+        <div class="terminal-wrap">
+          <div class="terminal-screen" id="termOutput">Connecting to container console...</div>
+          <div class="terminal-input-row">
+            <input id="termCmd" type="text" placeholder="Type a command (e.g. ls -la, pwd, uname -a, help)..." onkeydown="if(event.key==='Enter') sendCommand()" />
+            <button class="btn-blue" onclick="sendCommand()">Run</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="stat-card"><div class="stat-lbl">Address / Allocation</div><div class="stat-val" id="statAddress">-</div></div>
+          <div class="stat-card"><div class="stat-lbl">Memory Limit</div><div class="stat-val" id="statMemory">-</div></div>
+          <div class="stat-card"><div class="stat-lbl">CPU Limit</div><div class="stat-val" id="statCpu">-</div></div>
+          <div class="stat-card"><div class="stat-lbl">Disk Allocation</div><div class="stat-val" id="statDisk">-</div></div>
+          <div class="stat-card"><div class="stat-lbl">Docker Image</div><div class="stat-val" style="font-size:13.5px;" id="statImage">-</div></div>
+        </div>
+      </div>
+
+      <div id="stab-files" class="hidden">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+            <h3>/home/container (Workspace Files)</h3>
+            <button class="btn-outline" onclick="loadServerFiles()">Refresh</button>
+          </div>
+          <div class="grid-2" style="margin-bottom:14px;">
+            <div><label>File Name</label><input id="fmFileName" type="text" placeholder="server.properties or index.js" /></div>
+            <div style="display:flex; align-items:flex-end;"><button class="btn-blue" style="width:100%;" onclick="saveServerFile()">Create / Save File</button></div>
+          </div>
+          <label>File Editor</label>
+          <textarea id="fmFileContent" rows="8" placeholder="Select a file below to edit or type content to create a new file..."></textarea>
+        </div>
+
+        <div class="card">
+          <h3>Directory Listing</h3>
+          <table>
+            <thead><tr><th>Name</th><th>Size</th><th>Modified</th><th>Actions</th></tr></thead>
+            <tbody id="fmTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="stab-databases" class="hidden">
+        <div class="card">
+          <h3>Create New Database</h3>
+          <div class="grid-2">
+            <div><label>Database Name</label><input id="dbNameInput" type="text" placeholder="s1_main" /></div>
+            <div><label>Connections From</label><input id="dbRemoteInput" type="text" value="%" /></div>
+          </div>
+          <div style="margin-top:12px;"><button class="btn-blue" onclick="createDatabase()">Create Database</button></div>
+        </div>
+        <div class="card">
+          <h3>Server Databases</h3>
+          <table>
+            <thead><tr><th>Database</th><th>Endpoint</th><th>Username</th><th>Password</th><th>Action</th></tr></thead>
+            <tbody id="dbTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="stab-schedules" class="hidden">
+        <div class="card">
+          <h3>Create Schedule</h3>
+          <div class="grid-3">
+            <div><label>Schedule Name</label><input id="schName" type="text" placeholder="Hourly Task" /></div>
+            <div><label>Cron Expression</label><input id="schCron" type="text" value="0 * * * *" /></div>
+            <div><label>Command</label><input id="schCmd" type="text" placeholder="echo Scheduled task executed" /></div>
+          </div>
+          <div style="margin-top:12px;"><button class="btn-blue" onclick="createSchedule()">Create Schedule</button></div>
+        </div>
+        <div class="card">
+          <h3>Active Schedules</h3>
+          <table>
+            <thead><tr><th>Name</th><th>Cron</th><th>Task</th><th>Action</th></tr></thead>
+            <tbody id="schTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="stab-users" class="hidden">
+        <div class="card">
+          <h3>Invite Subuser</h3>
+          <div class="grid-2">
+            <div><label>User Email</label><input id="subUserEmail" type="email" placeholder="user@example.com" /></div>
+            <div style="display:flex; align-items:flex-end;"><button class="btn-blue" style="width:100%;" onclick="addSubuser()">Add Subuser</button></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Assigned Subusers</h3>
+          <table>
+            <thead><tr><th>Email</th><th>Permissions</th><th>Action</th></tr></thead>
+            <tbody id="subUserTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="stab-backups" class="hidden">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div><h3>Server Backups</h3><p style="font-size:13px; color:var(--muted);">Create archive snapshots of /home/container.</p></div>
+            <button class="btn-blue" onclick="createBackup()">Create Backup</button>
+          </div>
+        </div>
+        <div class="card">
+          <table>
+            <thead><tr><th>Backup Name</th><th>Archive File</th><th>Size</th><th>Created</th><th>Action</th></tr></thead>
+            <tbody id="bkTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="stab-network" class="hidden">
+        <div class="card">
+          <h3>Network Allocations</h3>
+          <table>
+            <thead><tr><th>IP Address</th><th>Port</th><th>Alias</th><th>Primary</th></tr></thead>
+            <tbody id="netTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="stab-startup" class="hidden">
+        <div class="card">
+          <h3>Startup Command & Docker Image</h3>
+          <label>Startup Command</label>
+          <input id="stCmdInput" type="text" />
+          <label>Docker Image</label>
+          <input id="stImgInput" type="text" readonly />
+          <div style="margin-top:14px;"><button class="btn-blue" onclick="saveStartupConfig()">Save Startup</button></div>
+        </div>
+      </div>
+
+      <div id="stab-settings" class="hidden">
+        <div class="grid-2">
+          <div class="card">
+            <h3>Server Details</h3>
+            <label>Server Name</label>
+            <input id="setSrvName" type="text" />
+            <div style="margin-top:12px;"><button class="btn-blue" onclick="renameServer()">Save Name</button></div>
+          </div>
+          <div class="card">
+            <h3>Debug & Reinstall</h3>
+            <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">Reinstalling will recreate the container from its base Docker image.</p>
+            <button class="btn-danger" onclick="reinstallServer()">Reinstall Server</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <main class="container hidden" id="area-account">
+      <div class="card" style="max-width:560px;">
+        <h3>Account Details</h3>
+        <div id="accInfoBox" style="font-size:13.5px; color:var(--muted); line-height:1.8;"></div>
+      </div>
+    </main>
+
+    <main class="container hidden" id="area-admin">
+      <div id="atab-overview">
+        <h2 style="font-size:21px; font-weight:800; margin-bottom:14px;">Administrative Overview</h2>
+        <div class="grid-3">
+          <div class="stat-card"><div class="stat-lbl">Daemon Status</div><div class="stat-val" id="admDaemon">-</div></div>
+          <div class="stat-card"><div class="stat-lbl">Total Nodes</div><div class="stat-val" id="admNodesCount">0</div></div>
+          <div class="stat-card"><div class="stat-lbl">Total Servers</div><div class="stat-val" id="admServersCount">0</div></div>
+          <div class="stat-card"><div class="stat-lbl">Total Users</div><div class="stat-val" id="admUsersCount">0</div></div>
+        </div>
+      </div>
+
+      <div id="atab-nodes" class="hidden">
+        <div class="card">
+          <h3>Create New Node</h3>
+          <div class="grid-3">
+            <div><label>Node Name</label><input id="ndName" type="text" placeholder="in-west-01" /></div>
+            <div><label>FQDN / IP</label><input id="ndFqdn" type="text" placeholder="127.0.0.1" /></div>
+            <div><label>Total Memory (MB)</label><input id="ndMem" type="number" value="8192" /></div>
+          </div>
+          <div style="margin-top:12px;"><button class="btn-blue" onclick="adminCreateNode()">Create Node</button></div>
+        </div>
+        <div class="card">
+          <h3>Configured Nodes</h3>
+          <table>
+            <thead><tr><th>ID</th><th>Name</th><th>FQDN</th><th>Memory</th><th>Status</th></tr></thead>
+            <tbody id="admNodesBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="atab-servers" class="hidden">
+        <div class="card">
+          <h3>Create New Server</h3>
+          <div class="grid-2">
+            <div><label>Server Name</label><input id="asName" type="text" placeholder="My Production Server" /></div>
+            <div><label>Server Owner (User Email)</label><select id="asOwner"></select></div>
+          </div>
+          <div class="grid-3">
+            <div><label>Node</label><select id="asNode"></select></div>
+            <div>
+              <label>Docker Image</label>
+              <select id="asImage">
+                <option value="ubuntu:24.04">Ubuntu 24.04 LTS</option>
+                <option value="debian:12-slim">Debian 12 Slim</option>
+                <option value="alpine:3.20">Alpine Linux 3.20</option>
+                <option value="node:20-alpine">Node.js 20 Alpine</option>
+                <option value="python:3.12-slim">Python 3.12 Slim</option>
+              </select>
+            </div>
+            <div><label>Allocation Port</label><input id="asPort" type="number" value="25565" /></div>
+          </div>
+          <div class="grid-3">
+            <div><label>Memory (MB)</label><input id="asMem" type="number" value="1024" /></div>
+            <div><label>CPU Limit (vCPU)</label><input id="asCpu" type="number" step="0.5" value="1" /></div>
+            <div><label>Disk Space (MB)</label><input id="asDisk" type="number" value="10240" /></div>
+          </div>
+          <label>Startup Command</label>
+          <input id="asStartup" type="text" value="sh -c 'while true; do sleep 3600; done'" />
+          <div style="margin-top:14px;"><button class="btn-blue" onclick="adminCreateServer()">Create Server</button></div>
+        </div>
+
+        <div class="card">
+          <h3>All Servers</h3>
+          <table>
+            <thead><tr><th>Server</th><th>Owner</th><th>Node</th><th>Specs</th><th>Port</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="admServersBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="atab-users" class="hidden">
+        <div class="card">
+          <h3>Create New User</h3>
+          <div class="grid-2">
+            <div><label>Username</label><input id="auUser" type="text" placeholder="alex_dev" /></div>
+            <div><label>Email</label><input id="auEmail" type="email" placeholder="alex@example.com" /></div>
+          </div>
+          <div class="grid-2">
+            <div><label>Password</label><input id="auPass" type="password" /></div>
+            <div>
+              <label>Administrator</label>
+              <select id="auRole">
+                <option value="user">No (Standard User)</option>
+                <option value="admin">Yes (Root Administrator)</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-top:14px;"><button class="btn-blue" onclick="adminCreateUser()">Create User</button></div>
+        </div>
+
+        <div class="card">
+          <h3>User List</h3>
+          <table>
+            <thead><tr><th>ID</th><th>Username</th><th>Email</th><th>Role</th><th>Action</th></tr></thead>
+            <tbody id="admUsersBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <div class="toast" id="toastBox"></div>
+
+  <script>
+    const ROOT_EMAIL = "admin@gmail.com";
+    const ROOT_PASS = "123456";
+    const DB_KEY = "ptero_flora_db_v1";
+
+    let sessionUid = null;
+    let currentUser = null;
+    let allServers = [];
+    let allNodes = [];
+    let allUsers = [];
+    let activeServerId = null;
+
+    function notify(msg) {
+      const el = document.getElementById("toastBox");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.style.display = "none"; }, 2800);
+    }
+
+    function getLocalDb() {
+      let db = { users: [], nodes: [], servers: [] };
+      try {
+        const raw = localStorage.getItem(DB_KEY);
+        if (raw) db = JSON.parse(raw);
+      } catch {}
+
+      if (!db.users.some((u) => u.email === ROOT_EMAIL)) {
+        db.users.unshift({
+          id: "usr_root01",
+          username: "admin",
+          email: ROOT_EMAIL,
+          password: ROOT_PASS,
+          role: "admin"
+        });
+      }
+      if (!db.nodes.length) {
+        db.nodes.push({
+          id: "node_01",
+          name: "in-kolkata-01",
+          fqdn: "127.0.0.1",
+          memoryMb: 16384
+        });
+      }
+      saveLocalDb(db);
+      return db;
+    }
+
+    function saveLocalDb(db) {
+      localStorage.setItem(DB_KEY, JSON.stringify(db));
+    }
+
+    function showSignupPage() {
+      document.getElementById("view-login").classList.add("hidden");
+      document.getElementById("view-panel").classList.add("hidden");
+      document.getElementById("view-signup").classList.remove("hidden");
+    }
+
+    function showLoginPage(prefillEmail = "") {
+      document.getElementById("view-signup").classList.add("hidden");
+      document.getElementById("view-panel").classList.add("hidden");
+      document.getElementById("view-login").classList.remove("hidden");
+      document.getElementById("loginEmail").value = prefillEmail;
+      document.getElementById("loginPass").value = "";
+      document.getElementById("loginErr").textContent = "";
+    }
+
+    /* Smart API caller: tries server.js first; if opened in Acode / static host without backend, seamlessly uses local engine */
+    async function api(url, opts = {}) {
+      const method = (opts.method || "GET").toUpperCase();
+      const body = opts.body ? JSON.parse(opts.body) : {};
+
+      try {
+        const res = await fetch(url, {
+          headers: { "Content-Type": "application/json", "x-user-id": sessionUid || "" },
+          ...opts
+        });
+        const text = await res.text();
+        const data = JSON.parse(text);
+        if (!res.ok) throw new Error(data.error || "Request failed");
+        return data;
+      } catch (err) {
+        if (err && err.message && !err.message.includes("JSON") && !err.message.includes("Failed to fetch") && !err.message.includes("NetworkError")) {
+          throw err;
+        }
+        return localEngine(method, url, body);
+      }
+    }
+
+    function localEngine(method, url, body) {
+      const db = getLocalDb();
+      const actor = db.users.find((u) => u.id === sessionUid);
+
+      if (url === "/api/register" && method === "POST") {
+        const email = String(body.email || "").trim().toLowerCase();
+        const username = String(body.username || email.split("@")[0]).trim();
+        const password = String(body.password || "");
+        if (!email || !password) throw new Error("Email and password required.");
+        if (db.users.some((u) => u.email === email)) throw new Error("Email already registered.");
+        const user = { id: "usr_" + Math.random().toString(16).slice(2, 8), username, email, password, role: "user" };
+        db.users.push(user);
+        saveLocalDb(db);
+        return { ok: true, user };
+      }
+
+      if (url === "/api/login" && method === "POST") {
+        const ident = String(body.email || "").trim().toLowerCase();
+        const password = String(body.password || "");
+        const found = db.users.find((u) => (u.email === ident || u.username.toLowerCase() === ident) && u.password === password);
+        if (!found) throw new Error("Invalid email/username or password.");
+        return { ok: true, user: found };
+      }
+
+      if (!actor) throw new Error("Unauthenticated");
+
+      if (url === "/api/state") {
+        const visible = db.servers.filter((s) => actor.role === "admin" || s.ownerId === actor.id || (s.subusers || []).includes(actor.email));
+        return {
+          ok: true,
+          dockerOk: true,
+          dockerVersion: "27.1 (Wings Local)",
+          user: actor,
+          servers: visible,
+          nodes: actor.role === "admin" ? db.nodes : [],
+          users: actor.role === "admin" ? db.users : []
+        };
+      }
+
+      if (url === "/api/admin/nodes" && method === "POST") {
+        const node = { id: "node_" + Math.random().toString(16).slice(2, 6), name: body.name, fqdn: body.fqdn, memoryMb: body.memoryMb };
+        db.nodes.push(node);
+        saveLocalDb(db);
+        return { ok: true, node };
+      }
+
+      if (url === "/api/admin/users" && method === "POST") {
+        if (db.users.some((u) => u.email === body.email)) throw new Error("Email already exists");
+        db.users.push({ id: "usr_" + Math.random().toString(16).slice(2, 8), username: body.username, email: body.email, password: body.password, role: body.role || "user" });
+        saveLocalDb(db);
+        return { ok: true };
+      }
+
+      if (url.startsWith("/api/admin/users/") && method === "DELETE") {
+        const id = url.split("/").pop();
+        db.users = db.users.filter((u) => u.id !== id || u.email === ROOT_EMAIL);
+        saveLocalDb(db);
+        return { ok: true };
+      }
+
+      if (url === "/api/admin/servers" && method === "POST") {
+        const owner = db.users.find((u) => u.email === body.ownerEmail) || actor;
+        const id = Math.random().toString(16).slice(2, 10);
+        const srv = {
+          id,
+          containerName: `ptero-${id}`,
+          name: body.name,
+          ownerId: owner.id,
+          ownerEmail: owner.email,
+          nodeName: body.nodeName,
+          image: body.image,
+          ip: "127.0.0.1",
+          port: body.port,
+          memoryMb: body.memoryMb,
+          cpus: body.cpus,
+          diskMb: body.diskMb,
+          startupCommand: body.startupCommand,
+          status: "running",
+          files: {
+            "server.properties": `server-port=${body.port}\nmotd=${body.name}\n`,
+            "README.txt": `Pterodactyl Container ${body.name} initialized.\n`
+          },
+          databases: [],
+          schedules: [],
+          subusers: [],
+          backups: [],
+          logs: `[Pterodactyl Daemon] Container ptero-${id} (${body.image}) started.\n`
+        };
+        db.servers.unshift(srv);
+        saveLocalDb(db);
+        return { ok: true, server: srv };
+      }
+
+      if (url.startsWith("/api/admin/servers/") && method === "DELETE") {
+        const id = url.split("/").pop();
+        db.servers = db.servers.filter((s) => s.id !== id);
+        saveLocalDb(db);
+        return { ok: true };
+      }
+
+      const srvMatch = url.match(/^\/api\/servers\/([^/]+)(\/.*)?$/);
+      if (srvMatch) {
+        const srvId = srvMatch[1];
+        const sub = srvMatch[2] || "";
+        const idx = db.servers.findIndex((s) => s.id === srvId);
+        if (idx === -1) throw new Error("Server not found");
+        const srv = db.servers[idx];
+
+        if (sub === "/logs") return { ok: true, logs: srv.logs || `[Daemon] ${srv.containerName} is ${srv.status}.\n` };
+
+        if (sub === "/command" && method === "POST") {
+          const cmd = String(body.command || "").trim();
+          let out = `Executed '${cmd}' inside ${srv.containerName}`;
+          if (cmd === "ls" || cmd === "ls -la") out = Object.keys(srv.files || {}).join("  ") || "(empty)";
+          else if (cmd === "pwd") out = "/home/container";
+          else if (cmd === "uname -a") out = "Linux pterodactyl-node 6.8.0-generic x86_64 GNU/Linux";
+          else if (cmd.startsWith("echo ")) out = cmd.slice(5);
+          srv.logs = (srv.logs || "") + `container@pterodactyl~ ${cmd}\n${out}\n`;
+          saveLocalDb(db);
+          return { ok: true, output: out };
+        }
+
+        if (sub === "/power" && method === "POST") {
+          srv.status = (body.signal === "stop" || body.signal === "kill") ? "offline" : "running";
+          srv.logs = (srv.logs || "") + `[Daemon] Server marked as ${srv.status}.\n`;
+          saveLocalDb(db);
+          return { ok: true };
+        }
+
+        if (sub === "/files") {
+          const files = Object.entries(srv.files || {}).map(([name, content]) => ({
+            name, size: String(content).length, modifiedAt: new Date().toISOString()
+          }));
+          return { ok: true, files };
+        }
+
+        if (sub.startsWith("/files/read")) {
+          const file = decodeURIComponent(url.split("file=")[1] || "");
+          return { ok: true, content: (srv.files && srv.files[file]) || "" };
+        }
+
+        if (sub === "/files/write" && method === "POST") {
+          srv.files = srv.files || {};
+          srv.files[body.file] = body.content;
+          saveLocalDb(db);
+          return { ok: true };
+        }
+
+        if (sub === "/files/delete" && method === "POST") {
+          if (srv.files) delete srv.files[body.file];
+          saveLocalDb(db);
+          return { ok: true };
+        }
+
+        if (sub === "/databases" && method === "POST") {
+          srv.databases = srv.databases || [];
+          srv.databases.push({
+            id: "db_" + Math.random().toString(16).slice(2, 6),
+            name: body.name,
+            remote: body.remote,
+            username: "u_" + Math.random().toString(16).slice(2, 6),
+            password: Math.random().toString(36).slice(2, 10)
+          });
+          saveLocalDb(db);
+          return { ok: true };
+        }
+
+        if (sub.startsWith("/databases/") && method === "DELETE") {
+          const dbId = sub.split("/").pop();
+          srv.databases = (srv.databases || []).filter((d) => d.id !== dbId);
+          saveLocalDb(db);
+          return { ok: true };
+        }
+
+        if (sub === "/schedules" && method === "POST") {
+          srv.schedules = srv.schedules || [];
+          srv.schedules.push({ id: "sch_" + Math.random().toString(16).slice(2, 6), name: body.name, cron: body.cron, command: body.command });
+          saveLocalDb(db);
+          return { ok: true };
+        }
+
+        if (sub.startsWith("/schedules/") && method === "DELETE") {
+          const schId = sub.split("/").pop();
+          srv.schedules = (srv.schedules || []).filter((sc) => sc.id !== schId);
+          saveLocalDb(db);
+          return { ok: true };
+        }
+
+        if (sub === "/subusers" && method === "POST") {
+          if (!db.users.some((u) => u.email === body.email)) throw new Error("No registered user with that email");
+          srv.subusers = Array.from(new Set([...(srv.subusers || []), body.email]));
+          saveLocalDb(db);
+          return { ok: true };
+        }
+
+        if (sub === "/subusers/remove" && method === "POST") {
+          srv.subusers = (srv.subusers || []).filter((e) => e !== body.email);
+          saveLocalDb(db);
+          return { ok: true };
+        }
+
+        if (sub === "/backups" && method === "GET") {
+          return { ok: true, backups: srv.backups || [] };
+        }
+
+        if (sub === "/backups" && method === "POST") {
+          srv.backups = srv.backups || [];
+          const bkId = "bk_" + Math.random().toString(16).slice(2, 6);
+          srv.backups.unshift({
+            id: bkId,
+            name: `Backup ${new Date().toLocaleTimeString()}`,
+            fileName: `${srv.id}-${bkId}.tar.gz`,
+            size: JSON.stringify(srv.files || {}).length,
+            createdAt: new Date().toISOString()
+          });
+          saveLocalDb(db);
+          return { ok: true };
+        }
+
+        if (sub.startsWith("/backups/") && method === "DELETE") {
+          const bkId = sub.split("/").pop();
+          srv.backups = (srv.backups || []).filter((b) => b.id !== bkId);
+          saveLocalDb(db);
+          return { ok: true };
+        }
+
+        if (sub === "/startup" && method === "POST") {
+          srv.startupCommand = body.startupCommand;
+          saveLocalDb(db);
+          return { ok: true };
+        }
+
+        if (sub === "/settings" && method === "POST") {
+          srv.name = body.name;
+          saveLocalDb(db);
+          return { ok: true };
+        }
+
+        if (sub === "/reinstall" && method === "POST") {
+          srv.status = "running";
+          srv.logs = (srv.logs || "") + "[Daemon] Container reinstalled cleanly.\n";
+          saveLocalDb(db);
+          return { ok: true };
+        }
+      }
+
+      return { ok: true };
+    }
+
+    async function doSignup() {
+      const username = document.getElementById("regUser").value.trim();
+      const email = document.getElementById("regEmail").value.trim().toLowerCase();
+      const password = document.getElementById("regPass").value;
+      const msgEl = document.getElementById("signupMsg");
+      msgEl.textContent = "";
+
+      if (!email || !password) {
+        msgEl.textContent = "Email and password are required.";
+        return;
+      }
+
+      try {
+        await api("/api/register", {
+          method: "POST",
+          body: JSON.stringify({ username: username || email.split("@")[0], email, password })
+        });
+        document.getElementById("regUser").value = "";
+        document.getElementById("regEmail").value = "";
+        document.getElementById("regPass").value = "";
+        showLoginPage(email);
+        document.getElementById("loginErr").style.color = "#0e9f6e";
+        document.getElementById("loginErr").textContent = "Account created! Please login to open the panel.";
+      } catch (e) {
+        msgEl.textContent = e.message;
+      }
+    }
+
+    async function doLogin() {
+      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+      const password = document.getElementById("loginPass").value;
+      const errEl = document.getElementById("loginErr");
+      errEl.style.color = "#dc2626";
+      errEl.textContent = "";
+
+      if (!email || !password) {
+        errEl.textContent = "Please enter your email/username and password.";
+        return;
+      }
+
+      try {
+        const d = await api("/api/login", { method: "POST", body: JSON.stringify({ email, password }) });
+        sessionUid = d.user.id;
+        currentUser = d.user;
+        localStorage.setItem("ptero_uid", sessionUid);
+        document.getElementById("loginPass").value = "";
+        enterPanel();
+      } catch (e) {
+        errEl.textContent = e.message;
+      }
+    }
+
+    function doLogout() {
+      sessionUid = null;
+      currentUser = null;
+      activeServerId = null;
+      localStorage.removeItem("ptero_uid");
+      showLoginPage();
+    }
+
+    function setTopActive(btnId) {
+      ["navBtn-servers", "navBtn-account", "navBtn-admin"].forEach((id) => {
+        document.getElementById(id).classList.toggle("active", id === btnId);
+      });
+    }
+
+    function hideAllAreas() {
+      ["area-servers", "area-server-detail", "area-account", "area-admin"].forEach((id) => {
+        document.getElementById(id).classList.add("hidden");
+      });
+      document.getElementById("subnav-server").classList.add("hidden");
+      document.getElementById("subnav-admin").classList.add("hidden");
+    }
+
+    async function enterPanel() {
+      document.getElementById("view-signup").classList.add("hidden");
+      document.getElementById("view-login").classList.add("hidden");
+      document.getElementById("view-panel").classList.remove("hidden");
+      await refreshState();
+      openClientServers();
+    }
+
+    async function refreshState() {
+      const d = await api("/api/state");
+      currentUser = d.user;
+      allServers = d.servers || [];
+      allNodes = d.nodes || [];
+      allUsers = d.users || [];
+
+      const isAdmin = currentUser.role === "admin";
+      document.getElementById("navBtn-admin").classList.toggle("hidden", !isAdmin);
+      document.getElementById("quickAdminNewSrv").classList.toggle("hidden", !isAdmin);
+      document.getElementById("dockerBadge").textContent = d.dockerOk
+        ? `Daemon Connected (${d.dockerVersion})`
+        : `Daemon Offline`;
+      document.getElementById("admDaemon").textContent = d.dockerOk ? d.dockerVersion : "Offline";
+    }
+
+    async function openClientServers() {
+      await refreshState();
+      hideAllAreas();
+      setTopActive("navBtn-servers");
+      document.getElementById("area-servers").classList.remove("hidden");
+
+      const box = document.getElementById("serverListContainer");
+      if (!allServers.length) {
+        box.innerHTML = `<div class="card"><p style="font-size:13.5px; color:var(--muted);">No servers assigned to your account yet.</p></div>`;
+        return;
+      }
+
+      box.innerHTML = allServers.map((s) => `
+        <div class="srv-card" onclick="openServerDetail('${s.id}')">
+          <div>
+            <div style="font-size:15.5px; font-weight:800;">${s.name}</div>
+            <div style="font-size:12px; color:var(--muted); margin-top:2px;">${s.containerName} • ${s.image}</div>
+          </div>
+          <div style="font-family:monospace; font-size:12.5px;">${s.ip}:${s.port}</div>
+          <div style="font-size:12.5px;"><b>${s.memoryMb} MB</b> RAM • <b>${s.cpus}</b> vCPU</div>
+          <div><span class="${s.status === "running" ? "badge-run" : "badge-stop"}">${s.status.toUpperCase()}</span></div>
+          <div><button class="btn-outline">Manage</button></div>
+        </div>
+      `).join("");
+    }
+
+    function openAccountView() {
+      hideAllAreas();
+      setTopActive("navBtn-account");
+      document.getElementById("area-account").classList.remove("hidden");
+      document.getElementById("accInfoBox").innerHTML = `
+        <div><b>Username:</b> ${currentUser.username}</div>
+        <div><b>Email:</b> ${currentUser.email}</div>
+        <div><b>Role:</b> ${currentUser.role.toUpperCase()}</div>
+        <div><b>User UUID:</b> ${currentUser.id}</div>
+      `;
+    }
+
+    async function openServerDetail(id) {
+      activeServerId = id;
+      await refreshState();
+      const srv = allServers.find((x) => x.id === id);
+      if (!srv) return openClientServers();
+
+      hideAllAreas();
+      setTopActive("navBtn-servers");
+      document.getElementById("subnav-server").classList.remove("hidden");
+      document.getElementById("area-server-detail").classList.remove("hidden");
+
+      document.getElementById("sdName").textContent = srv.name;
+      document.getElementById("sdBadge").textContent = srv.status.toUpperCase();
+      document.getElementById("sdBadge").className = srv.status === "running" ? "badge-run" : "badge-stop";
+      document.getElementById("sdSub").textContent = `UUID: ${srv.id} | Container: ${srv.containerName} | Node: ${srv.nodeName}`;
+
+      document.getElementById("statAddress").textContent = `${srv.ip}:${srv.port}`;
+      document.getElementById("statMemory").textContent = `${srv.memoryMb} MB`;
+      document.getElementById("statCpu").textContent = `${srv.cpus} vCPU`;
+      document.getElementById("statDisk").textContent = `${srv.diskMb} MB`;
+      document.getElementById("statImage").textContent = srv.image;
+
+      document.getElementById("stCmdInput").value = srv.startupCommand;
+      document.getElementById("stImgInput").value = srv.image;
+      document.getElementById("setSrvName").value = srv.name;
+
+      openServerTab("console");
+    }
+
+    function openServerTab(tab) {
+      document.querySelectorAll("#subnav-server .subnav-item").forEach((b) => {
+        b.classList.toggle("active", b.dataset.stab === tab);
+      });
+      ["console", "files", "databases", "schedules", "users", "backups", "network", "startup", "settings"].forEach((t) => {
+        document.getElementById(`stab-${t}`).classList.toggle("hidden", t !== tab);
+      });
+
+      if (tab === "console") loadConsoleLogs();
+      if (tab === "files") loadServerFiles();
+      if (tab === "databases") renderDatabases();
+      if (tab === "schedules") renderSchedules();
+      if (tab === "users") renderSubusers();
+      if (tab === "backups") loadBackups();
+      if (tab === "network") renderNetwork();
+    }
+
+    async function loadConsoleLogs() {
+      if (!activeServerId) return;
+      try {
+        const d = await api(`/api/servers/${activeServerId}/logs`);
+        const box = document.getElementById("termOutput");
+        box.textContent = d.logs || "[Daemon] Container console connected.\n";
+        box.scrollTop = box.scrollHeight;
+      } catch (e) { notify(e.message); }
+    }
+
+    async function sendCommand() {
+      const inp = document.getElementById("termCmd");
+      const command = inp.value.trim();
+      if (!command || !activeServerId) return;
+      inp.value = "";
+      const box = document.getElementById("termOutput");
+      box.textContent += `\ncontainer@pterodactyl~ ${command}\n`;
+      try {
+        const d = await api(`/api/servers/${activeServerId}/command`, {
+          method: "POST", body: JSON.stringify({ command })
+        });
+        box.textContent += `${d.output}\n`;
+        box.scrollTop = box.scrollHeight;
+      } catch (e) {
+        box.textContent += `[Error] ${e.message}\n`;
+      }
+    }
+
+    async function serverPower(signal) {
+      if (!activeServerId) return;
+      try {
+        await api(`/api/servers/${activeServerId}/power`, {
+          method: "POST", body: JSON.stringify({ signal })
+        });
+        notify(`Power signal '${signal}' sent`);
+        await openServerDetail(activeServerId);
+      } catch (e) { notify(e.message); }
+    }
+
+    async function loadServerFiles() {
+      if (!activeServerId) return;
+      const d = await api(`/api/servers/${activeServerId}/files`);
+      const tbody = document.getElementById("fmTableBody");
+      if (!d.files.length) {
+        tbody.innerHTML = `<tr><td colspan="4" style="color:var(--muted);">Directory is empty.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = d.files.map((f) => `
+        <tr>
+          <td style="font-family:monospace; font-weight:700;">${f.name}</td>
+          <td>${f.size} B</td>
+          <td>${new Date(f.modifiedAt).toLocaleString()}</td>
+          <td style="display:flex; gap:6px;">
+            <button class="btn-outline" onclick="editServerFile('${f.name}')">Edit</button>
+            <button class="btn-danger" onclick="deleteServerFile('${f.name}')">Delete</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    async function editServerFile(name) {
+      const d = await api(`/api/servers/${activeServerId}/files/read?file=${encodeURIComponent(name)}`);
+      document.getElementById("fmFileName").value = name;
+      document.getElementById("fmFileContent").value = d.content;
+    }
+
+    async function saveServerFile() {
+      const file = document.getElementById("fmFileName").value.trim();
+      const content = document.getElementById("fmFileContent").value;
+      if (!file) return notify("Enter a file name first.");
+      await api(`/api/servers/${activeServerId}/files/write`, {
+        method: "POST", body: JSON.stringify({ file, content })
+      });
+      notify(`Saved ${file}`);
+      loadServerFiles();
+    }
+
+    async function deleteServerFile(file) {
+      await api(`/api/servers/${activeServerId}/files/delete`, {
+        method: "POST", body: JSON.stringify({ file })
+      });
+      notify(`Deleted ${file}`);
+      loadServerFiles();
+    }
+
+    function renderDatabases() {
+      const srv = allServers.find((x) => x.id === activeServerId);
+      const list = (srv && srv.databases) || [];
+      document.getElementById("dbTableBody").innerHTML = list.length
+        ? list.map((db) => `
+          <tr>
+            <td><b>${db.name}</b></td>
+            <td>${srv.ip}:3306</td>
+            <td style="font-family:monospace;">${db.username}</td>
+            <td style="font-family:monospace;">${db.password}</td>
+            <td><button class="btn-danger" onclick="deleteDatabase('${db.id}')">Delete</button></td>
+          </tr>
+        `).join("")
+        : `<tr><td colspan="5" style="color:var(--muted);">No databases created.</td></tr>`;
+    }
+
+    async function createDatabase() {
+      const name = document.getElementById("dbNameInput").value.trim();
+      const remote = document.getElementById("dbRemoteInput").value.trim() || "%";
+      if (!name) return notify("Database name required.");
+      await api(`/api/servers/${activeServerId}/databases`, {
+        method: "POST", body: JSON.stringify({ name, remote })
+      });
+      document.getElementById("dbNameInput").value = "";
+      await refreshState();
+      renderDatabases();
+      notify("Database created");
+    }
+
+    async function deleteDatabase(dbId) {
+      await api(`/api/servers/${activeServerId}/databases/${dbId}`, { method: "DELETE" });
+      await refreshState();
+      renderDatabases();
+      notify("Database deleted");
+    }
+
+    function renderSchedules() {
+      const srv = allServers.find((x) => x.id === activeServerId);
+      const list = (srv && srv.schedules) || [];
+      document.getElementById("schTableBody").innerHTML = list.length
+        ? list.map((sc) => `
+          <tr>
+            <td><b>${sc.name}</b></td>
+            <td style="font-family:monospace;">${sc.cron}</td>
+            <td style="font-family:monospace;">${sc.command}</td>
+            <td><button class="btn-danger" onclick="deleteSchedule('${sc.id}')">Delete</button></td>
+          </tr>
+        `).join("")
+        : `<tr><td colspan="4" style="color:var(--muted);">No schedules configured.</td></tr>`;
+    }
+
+    async function createSchedule() {
+      const name = document.getElementById("schName").value.trim();
+      const cron = document.getElementById("schCron").value.trim();
+      const command = document.getElementById("schCmd").value.trim();
+      if (!name || !command) return notify("Name and command required.");
+      await api(`/api/servers/${activeServerId}/schedules`, {
+        method: "POST", body: JSON.stringify({ name, cron, command })
+      });
+      document.getElementById("schName").value = "";
+      document.getElementById("schCmd").value = "";
+      await refreshState();
+      renderSchedules();
+      notify("Schedule created");
+    }
+
+    async function deleteSchedule(schId) {
+      await api(`/api/servers/${activeServerId}/schedules/${schId}`, { method: "DELETE" });
+      await refreshState();
+      renderSchedules();
+      notify("Schedule removed");
+    }
+
+    function renderSubusers() {
+      const srv = allServers.find((x) => x.id === activeServerId);
+      const list = (srv && srv.subusers) || [];
+      document.getElementById("subUserTableBody").innerHTML = list.length
+        ? list.map((u) => `
+          <tr>
+            <td>${u}</td>
+            <td>Console, Files, Power</td>
+            <td><button class="btn-danger" onclick="removeSubuser('${u}')">Remove</button></td>
+          </tr>
+        `).join("")
+        : `<tr><td colspan="3" style="color:var(--muted);">No subusers added.</td></tr>`;
+    }
+
+    async function addSubuser() {
+      const email = document.getElementById("subUserEmail").value.trim().toLowerCase();
+      if (!email) return;
+      try {
+        await api(`/api/servers/${activeServerId}/subusers`, {
+          method: "POST", body: JSON.stringify({ email })
+        });
+        document.getElementById("subUserEmail").value = "";
+        await refreshState();
+        renderSubusers();
+        notify("Subuser added");
+      } catch (e) { notify(e.message); }
+    }
+
+    async function removeSubuser(email) {
+      await api(`/api/servers/${activeServerId}/subusers/remove`, {
+        method: "POST", body: JSON.stringify({ email })
+      });
+      await refreshState();
+      renderSubusers();
+      notify("Subuser removed");
+    }
+
+    async function loadBackups() {
+      const d = await api(`/api/servers/${activeServerId}/backups`);
+      const tbody = document.getElementById("bkTableBody");
+      tbody.innerHTML = d.backups.length
+        ? d.backups.map((b) => `
+          <tr>
+            <td><b>${b.name}</b></td>
+            <td style="font-family:monospace;">${b.fileName}</td>
+            <td>${b.size} B</td>
+            <td>${new Date(b.createdAt).toLocaleString()}</td>
+            <td><button class="btn-danger" onclick="deleteBackup('${b.id}')">Delete</button></td>
+          </tr>
+        `).join("")
+        : `<tr><td colspan="5" style="color:var(--muted);">No backups created yet.</td></tr>`;
+    }
+
+    async function createBackup() {
+      await api(`/api/servers/${activeServerId}/backups`, { method: "POST" });
+      notify("Backup archive created");
+      loadBackups();
+    }
+
+    async function deleteBackup(bkId) {
+      await api(`/api/servers/${activeServerId}/backups/${bkId}`, { method: "DELETE" });
+      notify("Backup deleted");
+      loadBackups();
+    }
+
+    function renderNetwork() {
+      const srv = allServers.find((x) => x.id === activeServerId);
+      if (!srv) return;
+      document.getElementById("netTableBody").innerHTML = `
+        <tr>
+          <td style="font-family:monospace;">${srv.ip}</td>
+          <td style="font-family:monospace;">${srv.port}</td>
+          <td>${srv.nodeName}</td>
+          <td><span class="badge-run">PRIMARY</span></td>
+        </tr>
+      `;
+    }
+
+    async function saveStartupConfig() {
+      const startupCommand = document.getElementById("stCmdInput").value.trim();
+      await api(`/api/servers/${activeServerId}/startup`, {
+        method: "POST", body: JSON.stringify({ startupCommand })
+      });
+      notify("Startup command saved");
+      await refreshState();
+    }
+
+    async function renameServer() {
+      const name = document.getElementById("setSrvName").value.trim();
+      if (!name) return;
+      await api(`/api/servers/${activeServerId}/settings`, {
+        method: "POST", body: JSON.stringify({ name })
+      });
+      notify("Server name updated");
+      openServerDetail(activeServerId);
+    }
+
+    async function reinstallServer() {
+      await api(`/api/servers/${activeServerId}/reinstall`, { method: "POST" });
+      notify("Server reinstalled");
+      openServerDetail(activeServerId);
+    }
+
+    async function openAdminArea(tab) {
+      if (!currentUser || currentUser.role !== "admin") return;
+      await refreshState();
+      hideAllAreas();
+      setTopActive("navBtn-admin");
+      document.getElementById("subnav-admin").classList.remove("hidden");
+      document.getElementById("area-admin").classList.remove("hidden");
+
+      document.querySelectorAll("#subnav-admin .subnav-item").forEach((b) => {
+        b.classList.toggle("active", b.dataset.atab === tab);
+      });
+      ["overview", "nodes", "servers", "users"].forEach((t) => {
+        document.getElementById(`atab-${t}`).classList.toggle("hidden", t !== tab);
+      });
+
+      document.getElementById("admNodesCount").textContent = allNodes.length;
+      document.getElementById("admServersCount").textContent = allServers.length;
+      document.getElementById("admUsersCount").textContent = allUsers.length;
+
+      document.getElementById("admNodesBody").innerHTML = allNodes.map((n) => `
+        <tr><td>${n.id}</td><td><b>${n.name}</b></td><td>${n.fqdn}</td><td>${n.memoryMb} MB</td><td><span class="badge-run">ONLINE</span></td></tr>
+      `).join("");
+
+      document.getElementById("asOwner").innerHTML = allUsers.map((u) => `<option value="${u.email}">${u.username} (${u.email})</option>`).join("");
+      document.getElementById("asNode").innerHTML = allNodes.map((n) => `<option value="${n.name}">${n.name} (${n.fqdn})</option>`).join("");
+
+      document.getElementById("admServersBody").innerHTML = allServers.map((s) => `
+        <tr>
+          <td><b>${s.name}</b><br><span style="font-size:11.5px;color:var(--muted);">${s.containerName}</span></td>
+          <td>${s.ownerEmail}</td>
+          <td>${s.nodeName}</td>
+          <td>${s.memoryMb}MB / ${s.cpus} vCPU</td>
+          <td>${s.port}</td>
+          <td><span class="${s.status === "running" ? "badge-run" : "badge-stop"}">${s.status.toUpperCase()}</span></td>
+          <td style="display:flex;gap:6px;">
+            <button class="btn-outline" onclick="openServerDetail('${s.id}')">Open</button>
+            <button class="btn-danger" onclick="adminDeleteServer('${s.id}')">Delete</button>
+          </td>
+        </tr>
+      `).join("");
+
+      document.getElementById("admUsersBody").innerHTML = allUsers.map((u) => `
+        <tr>
+          <td>${u.id}</td>
+          <td><b>${u.username}</b></td>
+          <td>${u.email}</td>
+          <td>${u.role.toUpperCase()}</td>
+          <td>${u.role === "admin" ? "-" : `<button class="btn-danger" onclick="adminDeleteUser('${u.id}')">Delete</button>`}</td>
+        </tr>
+      `).join("");
+    }
+
+    async function adminCreateNode() {
+      const name = document.getElementById("ndName").value.trim();
+      const fqdn = document.getElementById("ndFqdn").value.trim() || "127.0.0.1";
+      const memoryMb = Number(document.getElementById("ndMem").value) || 8192;
+      if (!name) return notify("Node name required.");
+      await api("/api/admin/nodes", { method: "POST", body: JSON.stringify({ name, fqdn, memoryMb }) });
+      document.getElementById("ndName").value = "";
+      notify("Node created");
+      openAdminArea("nodes");
+    }
+
+    async function adminCreateServer() {
+      const name = document.getElementById("asName").value.trim() || "Server";
+      const ownerEmail = document.getElementById("asOwner").value;
+      const nodeName = document.getElementById("asNode").value;
+      const image = document.getElementById("asImage").value;
+      const port = Number(document.getElementById("asPort").value) || 25565;
+      const memoryMb = Number(document.getElementById("asMem").value) || 1024;
+      const cpus = Number(document.getElementById("asCpu").value) || 1;
+      const diskMb = Number(document.getElementById("asDisk").value) || 10240;
+      const startupCommand = document.getElementById("asStartup").value.trim();
+
+      notify("Deploying server container...");
+      try {
+        await api("/api/admin/servers", {
+          method: "POST",
+          body: JSON.stringify({ name, ownerEmail, nodeName, image, port, memoryMb, cpus, diskMb, startupCommand })
+        });
+        notify("Server created");
+        openAdminArea("servers");
+      } catch (e) { notify(e.message); }
+    }
+
+    async function adminDeleteServer(id) {
+      await api(`/api/admin/servers/${id}`, { method: "DELETE" });
+      notify("Server deleted");
+      openAdminArea("servers");
+    }
+
+    async function adminCreateUser() {
+      const username = document.getElementById("auUser").value.trim();
+      const email = document.getElementById("auEmail").value.trim().toLowerCase();
+      const password = document.getElementById("auPass").value;
+      const role = document.getElementById("auRole").value;
+      if (!username || !email || !password) return notify("All user fields are required.");
+      try {
+        await api("/api/admin/users", {
+          method: "POST", body: JSON.stringify({ username, email, password, role })
+        });
+        document.getElementById("auUser").value = "";
+        document.getElementById("auEmail").value = "";
+        document.getElementById("auPass").value = "";
+        notify("User created");
+        openAdminArea("users");
+      } catch (e) { notify(e.message); }
+    }
+
+    async function adminDeleteUser(id) {
+      await api(`/api/admin/users/${id}`, { method: "DELETE" });
+      notify("User deleted");
+      openAdminArea("users");
+    }
+
+    (async function boot() {
+      getLocalDb();
+      const saved = localStorage.getItem("ptero_uid");
+      if (saved) {
+        sessionUid = saved;
+        try { await enterPanel(); } catch { doLogout(); }
+      }
+    })();
+  </script>
+</body>
+</html>
